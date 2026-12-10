@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["StringsTable","TableOptions","TableRegistrar"],"type":["TableRegistry"]};

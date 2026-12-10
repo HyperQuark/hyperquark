@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["RecGroupMember","RecGroupRegistry","TRecGroupItem"],"trait":["IsRecGroupMember","RecGroupMarker"]};

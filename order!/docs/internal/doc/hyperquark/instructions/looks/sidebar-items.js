@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["backdropnumber","costumename","costumenumber","goforwardbackwardlayers","gotofrontback","say","setsizeto","setvisible","size","switchbackdropto","switchcostumeto","think"]};

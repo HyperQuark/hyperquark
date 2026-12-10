@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CompoundType","RegistryItem"],"fn":["extract_rec_group","find_compound_type_in_rec_group","immediate_deps","immediate_field_dep","immediate_val_dep"],"struct":["RecGroup"],"type":["TypeRegistry"]};
