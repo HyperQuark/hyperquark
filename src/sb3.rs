@@ -391,7 +391,7 @@ pub struct Target {
     pub costumes: Vec<Costume>,
     pub sounds: Vec<Sound>,
     #[serde(default)]
-    pub layer_order: i32,
+    pub layer_order: u32,
     #[serde(default)]
     pub volume: f64,
     #[serde(default)]

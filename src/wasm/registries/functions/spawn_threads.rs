@@ -134,6 +134,8 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnNewThread {
                         I32Eqz, // if this is not the stage, we need to find its layer
                         If(WasmBlockType::Empty),
                         LocalGet(0),
+                        I32Const(1),
+                        I32Sub,
                         I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
                         I32Mul,
                         I32Load16U(MemArg {

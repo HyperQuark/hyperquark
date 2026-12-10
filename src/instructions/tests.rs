@@ -77,7 +77,7 @@ macro_rules! instructions_test {
                     let types = &[$($($type_arg,)*)?];
                     #[allow(unused_mut, reason = "may not be unused")]
                     #[allow(unused, reason = "might not be unused")]
-                    let mut proj = WasmProject::new(flags(), ExternalEnvironment::WebBrowser, vec![vec!["".into()]]);
+                    let mut proj = WasmProject::new(flags(), ExternalEnvironment::WebBrowser, vec![vec!["".into()]], Box::new([0]));
                     $($setup(&mut proj, flags());)?
                     let output_type_result = output_type(types.clone().into(), $(&$fields)?);
                     let registries = Rc::new(Registries::default());
@@ -103,7 +103,7 @@ macro_rules! instructions_test {
                 for ($($($type_arg,)*)?) in types_iter(true) {
                     let types: &[IrType] = &[$($($type_arg,)*)?];
                     #[allow(unused_mut, reason = "may not be unused")]
-                    let mut proj = WasmProject::new(flags(), ExternalEnvironment::WebBrowser, vec![vec!["".into()]]);
+                    let mut proj = WasmProject::new(flags(), ExternalEnvironment::WebBrowser, vec![vec!["".into()]], Box::new([0]));
                     $($setup(&mut proj, flags());)?
                     let output_type2 = || output_type(Rc::from([$($($type_arg,)*)?]), $(&$fields)?);
                     $crate::instructions::tests::wasm_output_type_matches_expected_output_type(proj, types, output_type2, wasm, flags())?;
@@ -120,7 +120,7 @@ macro_rules! instructions_test {
                 for ($($($type_arg,)*)?) in types_iter(false) {
                     let types: &[IrType] = &[$($($type_arg,)*)?];
                     #[allow(unused_mut, reason = "may not be unused")]
-                    let mut proj = WasmProject::new(flags(), ExternalEnvironment::WebBrowser, vec![vec!["".into()]]);
+                    let mut proj = WasmProject::new(flags(), ExternalEnvironment::WebBrowser, vec![vec!["".into()]], Box::new([0]));
                     $($setup(&mut proj, flags());)?
                     let output_type2 = || $crate::instructions::boxed_output_type(
                         |inputs| output_type(inputs, $(&$fields)?),
@@ -244,6 +244,7 @@ mod test_util {
             RefCell::default(),
             0,
             Box::default(),
+            1,
         ))
     }
 

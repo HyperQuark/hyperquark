@@ -197,6 +197,7 @@ pub fn generate_if_else(
             RefCell::new(context.target().procedures()?.clone()),
             0,
             context.target().costumes().into(),
+            0,
         ));
         dummy_project
             .targets()
