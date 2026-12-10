@@ -2,6 +2,10 @@
 #![allow(clippy::allow_attributes)]
 #![allow(dead_code)]
 
+use wasm_encoder::{ConstExpr, DataSection};
+
+use crate::prelude::*;
+
 macro_rules! size_from_type {
     (i8) => {{ 1 }};
     (i16) => {{ 2 }};
@@ -108,4 +112,37 @@ memory_layout! {
     SIZE: f64
     /// sprite rotation, in scratch angles (0 = up, 90 = right) (f64)
     ROTATION: f64
+}
+
+pub fn init_mem(data_section: &mut DataSection, layers: &[u32]) -> HQResult<()> {
+    let mut data = Vec::from_iter(core::iter::repeat_n(
+        0u8,
+        stage::BLOCK_SIZE as usize + (layers.len() - 1) * (sprite::BLOCK_SIZE as usize),
+    ));
+
+    hq_assert_eq!(
+        layers.first().copied(),
+        Some(0),
+        "0th target's layer should be present and equal to 0"
+    );
+
+    for (i, &layer) in layers.iter().skip(1).enumerate() {
+        crate::log!("layer {layer} for sprite {i}");
+        let start = stage::BLOCK_SIZE as usize
+            + i * (sprite::BLOCK_SIZE as usize)
+            + (sprite::LAYER as usize);
+        let layer =
+            u16::try_from(layer).map_err(|_| make_hq_bug!("Layer number out of bounds"))?;
+        data[start..start + 2].swap_with_slice(layer.to_le_bytes().as_mut_slice());
+
+        // TODO: add more initialisations! like size, position etc.
+        // Visual things are set in the renderer by the JS runner, but
+        // if they are referenced in the scratch code (e.g. by change x by []),
+        // then the default 0 value is used because the wasm module doesn't know
+        // any better.
+    }
+
+    data_section.active(0, &ConstExpr::i32_const(0), data);
+
+    Ok(())
 }

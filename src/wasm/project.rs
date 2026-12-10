@@ -14,7 +14,7 @@ use crate::prelude::*;
 use crate::wasm::registries::functions::static_functions::{
     SpawnNewThread, SpawnThreadInStack, Tick, UnreachableDbg,
 };
-use crate::wasm::{StepFunc, StringsTable, WasmFlags};
+use crate::wasm::{StepFunc, StringsTable, WasmFlags, mem_layout};
 
 /// A respresentation of a WASM representation of a project. Cannot be created directly;
 /// use `TryFrom<IrProject>`.
@@ -29,6 +29,7 @@ pub struct WasmProject {
     registries: Rc<Registries>,
     target_names: Vec<Box<str>>,
     costume_names: Rc<Vec<Vec<Box<str>>>>,
+    initial_layers: Box<[u32]>,
     environment: ExternalEnvironment,
 }
 
@@ -43,6 +44,7 @@ impl WasmProject {
         flags: WasmFlags,
         environment: ExternalEnvironment,
         costume_names: Vec<Vec<Box<str>>>,
+        initial_layers: Box<[u32]>,
     ) -> Self {
         Self {
             flags,
@@ -52,6 +54,7 @@ impl WasmProject {
             registries: Rc::new(Registries::default()),
             target_names: vec![],
             costume_names: Rc::new(costume_names),
+            initial_layers,
         }
     }
 
@@ -270,6 +273,8 @@ impl WasmProject {
             self.imported_func_count()?,
             static_func_count,
         );
+
+        mem_layout::init_mem(&mut data, &self.initial_layers)?;
 
         module
             .section(&types)
@@ -620,6 +625,12 @@ impl WasmProject {
             environment: ExternalEnvironment::WebBrowser,
             target_names: ir_project.targets().try_borrow()?.keys().cloned().collect(),
             costume_names,
+            initial_layers: ir_project
+                .targets()
+                .try_borrow()?
+                .values()
+                .map(|target| target.initial_layer())
+                .collect(),
         })
     }
 }
@@ -654,6 +665,7 @@ mod tests {
             registries,
             target_names: vec![],
             costume_names: Rc::new(vec![]),
+            initial_layers: Box::new([0]),
         };
         let wasm_bytes = project.finish().unwrap().wasm_bytes;
         if let Err(err) = wasmparser::validate(&wasm_bytes) {

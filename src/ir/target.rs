@@ -22,6 +22,7 @@ pub struct Target {
     procedures: RefCell<BTreeMap<Box<str>, Rc<Proc>>>,
     index: u32,
     costumes: Box<[IrCostume]>,
+    initial_layer: u32,
 }
 
 impl Target {
@@ -35,6 +36,10 @@ impl Target {
 
     pub const fn lists(&self) -> &TargetLists {
         &self.lists
+    }
+
+    pub const fn initial_layer(&self) -> u32 {
+        self.initial_layer
     }
 
     pub fn project(&self) -> Weak<IrProject> {
@@ -65,6 +70,7 @@ impl Target {
         procedures: RefCell<BTreeMap<Box<str>, Rc<Proc>>>,
         index: u32,
         costumes: Box<[IrCostume]>,
+        initial_layer: u32,
     ) -> Self {
         Self {
             is_stage,
@@ -74,6 +80,7 @@ impl Target {
             procedures,
             index,
             costumes,
+            initial_layer,
         }
     }
 }

@@ -170,6 +170,7 @@ impl IrProject {
                         .try_into()
                         .map_err(|_| make_hq_bug!("target index out of bounds"))?,
                     costumes,
+                    target.layer_order
                 ));
                 procs_from_target(target, &ir_target)?;
                 let blocks = &target.blocks;
