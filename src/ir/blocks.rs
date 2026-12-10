@@ -23,7 +23,8 @@ use crate::instructions::{
     DataListcontentsFields, DataReplaceitemoflistFields, DataSetvariabletoFields,
     DataTeevariableFields, DataVariableFields, DataVisvariableFields, EventBroadcastAndWaitFields,
     EventBroadcastFields, HqBooleanFields, HqCastFields, HqFloatFields, HqIntegerFields,
-    HqTextFields, HqYieldFields, IrOpcode, LooksSayFields, LooksThinkFields,
+    HqTextFields, HqYieldFields, IrOpcode, LayerChangeDirection,
+    LooksGoforwardbackwardlayersFields, LooksSayFields, LooksThinkFields,
     ProceduresCallNonwarpFields, ProceduresCallWarpFields, SensingAskandwaitFields, YieldMode,
 };
 use crate::prelude::*;
@@ -242,6 +243,29 @@ fn block_to_ir(
             debug: context.debug,
             target_idx: context.target().index(),
         })],
+        BlockOpcode::looks_goforwardbackwardlayers => {
+            let (Sb3Field::Value((Some(val),)) | Sb3Field::ValueId(Some(val), _)) =
+                block_info.fields.get("FORWARD_BACKWARD").ok_or_else(|| {
+                    make_hq_bad_proj!("invalid project.json - missing field FORWARD_BACKWARD")
+                })?
+            else {
+                hq_bad_proj!("invalid project.json - missing value for FORWARD_BACKWARD field")
+            };
+            let VarVal::String(forward_backward) = val else {
+                hq_bad_proj!("invalid project.json - non-string value for FORWARD_BACKWARD field")
+            };
+            let direction = match forward_backward {
+                "forward" => LayerChangeDirection::Forward,
+                "backward" => LayerChangeDirection::Backward,
+                _ => hq_bad_proj!(
+                    "invalid project.json - FORWARD_BACKWARD field must be either \"forward\" or \
+                     \"backward\""
+                ),
+            };
+            vec![IrOpcode::looks_goforwardbackwardlayers(
+                LooksGoforwardbackwardlayersFields { direction },
+            )]
+        }
         BlockOpcode::operator_join => vec![IrOpcode::operator_join],
         BlockOpcode::operator_length => vec![IrOpcode::operator_length],
         BlockOpcode::operator_contains => vec![IrOpcode::operator_contains],

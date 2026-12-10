@@ -5,14 +5,17 @@
 #![feature(try_find)] // used in ir/proc.rs for finding prototype/def blocks
 #![feature(arbitrary_self_types)] // used in ir/types.rs to take `&mut Rc<Self>` as self type for `TypeStack`
 #![feature(macro_metavar_expr)]
-#![allow(incomplete_features, reason = "gca & specialisation needed for tylist filtering etc")]
+#![allow(
+    incomplete_features,
+    reason = "gca & specialisation needed for tylist filtering etc"
+)]
 #![feature(specialization)] // used in wasm/registries/types/{tyfp,subtypes}.rs
 #![feature(
     generic_const_items,
     gca_min_const_items,
     gca_const_items,
     inherent_associated_types,
-    generic_const_parameter_types,
+    generic_const_parameter_types
 )]
 #![doc(html_logo_url = "https://hyperquark.edgecompute.app/logo.png")]
 #![doc(html_favicon_url = "https://hyperquark.edgecompute.app/favicon.ico")]

@@ -163,6 +163,7 @@ mod test {
             crate::wasm::StepTarget::Sprite(0),
             0,
             Rc::new(vec![]),
+            Box::new([0]),
         );
         wasm_proj.steps().borrow_mut().push(proc_step_func);
     }

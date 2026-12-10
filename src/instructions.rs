@@ -197,6 +197,7 @@ impl IrOpcode {
 mod wrap_instructions;
 
 pub use hq::r#yield::YieldMode;
+pub use looks::goforwardbackwardlayers::LayerChangeDirection;
 pub use wrap_instructions::wrap_instructions;
 
 /// Canonical NaN + bit 33, + string pointer in bits 1-32

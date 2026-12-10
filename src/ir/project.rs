@@ -135,6 +135,31 @@ impl IrProject {
             backdrops,
         ));
 
+        let provided_initial_layers = sb3
+            .targets
+            .iter()
+            .map(|target| target.layer_order.min((sb3.targets.len() - 1) as u32))
+            // TODO: is this mapping consistent with scratch? probably not
+            .collect::<Box<[u32]>>();
+
+        let mut initial_layers = vec![];
+        for (i, layer) in provided_initial_layers.iter().enumerate() {
+            if initial_layers[..i].contains(layer) {
+                let l = (0..sb3.targets.len())
+                    .find(|j| !initial_layers.contains(&(*j as u32)))
+                    .ok_or_else(|| make_hq_bug!("couldn't find suitable layer assignment"))?;
+                initial_layers.push(l as u32);
+            } else {
+                initial_layers.push(*layer);
+            }
+        }
+
+        hq_assert_eq!(
+            initial_layers.first().copied(),
+            Some(0),
+            "stage should have layer 0"
+        );
+
         let (threads_vec, targets): (Vec<_>, Vec<_>) = sb3
             .targets
             .iter()
@@ -170,7 +195,7 @@ impl IrProject {
                         .try_into()
                         .map_err(|_| make_hq_bug!("target index out of bounds"))?,
                     costumes,
-                    target.layer_order
+                    initial_layers[index],
                 ));
                 procs_from_target(target, &ir_target)?;
                 let blocks = &target.blocks;

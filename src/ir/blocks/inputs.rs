@@ -24,7 +24,9 @@ fn input_names(block_info: &BlockInfo, context: &StepContext) -> HQResult<Vec<St
             | BlockOpcode::operator_subtract
             | BlockOpcode::operator_multiply
             | BlockOpcode::operator_mod => vec!["NUM1", "NUM2"],
-            BlockOpcode::operator_mathop | BlockOpcode::operator_round => vec!["NUM"],
+            BlockOpcode::operator_mathop
+            | BlockOpcode::operator_round
+            | BlockOpcode::looks_goforwardbackwardlayers => vec!["NUM"],
             BlockOpcode::operator_lt
             | BlockOpcode::operator_gt
             | BlockOpcode::operator_equals

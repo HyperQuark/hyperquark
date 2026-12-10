@@ -8,10 +8,11 @@ use crate::wasm::registries::types::{
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
     let local_target_counter = func.local(ValType::I32)?;
     func.free_local(local_target_counter)?;
-    let threadss_global = func
-        .registries()
-        .globals()
-        .threadss(func.registries().types(), func.costume_names().len() as u32)?;
+    let threadss_global = func.registries().globals().threadss(
+        func.registries().types(),
+        func.costume_names().len() as u32,
+        func.initial_layers(),
+    )?;
     let total_threads_count = func.registries().globals().threads_count()?;
     let num_targets = 1 + func.costume_names().len() as i32;
     let array_type = func

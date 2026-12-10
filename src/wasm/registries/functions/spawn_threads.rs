@@ -111,10 +111,11 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnNewThread {
 
             let stack_struct_type = types.register_comp::<TStackStruct, _>()?;
             let target_threads_type = types.register_comp::<TTargetThreadArray, _>()?;
-            let target_threads_global: u32 = proj
-                .registries()
-                .globals
-                .threadss(&types, proj.costume_names().len() as u32)?;
+            let target_threads_global: u32 = proj.registries().globals.threadss(
+                &types,
+                proj.costume_names().len() as u32,
+                proj.initial_layers(),
+            )?;
 
             let imported_global_count = proj.imported_global_count()?;
             let imported_func_count = proj.imported_func_count()?;
@@ -131,7 +132,8 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnNewThread {
                 instructions: {
                     (wasm_const![
                         LocalGet(0),
-                        I32Eqz, // if this is not the stage, we need to find its layer
+                        I32Const(0),
+                        I32Ne, // if this is not the stage, we need to find its layer
                         If(WasmBlockType::Empty),
                         LocalGet(0),
                         I32Const(1),
