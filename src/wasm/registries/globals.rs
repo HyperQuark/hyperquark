@@ -75,7 +75,7 @@ impl GlobalRegistry {
                                 Instruction::I32Const(i as i32),
                                 Instruction::I32Const(8),
                                 Instruction::ArrayNewDefault(array_type),
-                                Instruction::I32Const(8),
+                                Instruction::I32Const(0),
                                 Instruction::StructNew(dyn_array_type),
                                 Instruction::StructNew(target_threads_struct_type),
                             ]

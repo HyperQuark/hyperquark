@@ -4,11 +4,16 @@
 #![feature(iterator_try_reduce)] // used in instructions/input_switcher.rs for building return type
 #![feature(try_find)] // used in ir/proc.rs for finding prototype/def blocks
 #![feature(arbitrary_self_types)] // used in ir/types.rs to take `&mut Rc<Self>` as self type for `TypeStack`
-#![feature(macro_metavar_expr_concat)]
 #![feature(macro_metavar_expr)]
-#![feature(specialization)]
-#![feature(const_type_name)]
-#![feature(generic_const_exprs)]
+#![allow(incomplete_features, reason = "gca & specialisation needed for tylist filtering etc")]
+#![feature(specialization)] // used in wasm/registries/types/{tyfp,subtypes}.rs
+#![feature(
+    generic_const_items,
+    gca_min_const_items,
+    gca_const_items,
+    inherent_associated_types,
+    generic_const_parameter_types,
+)]
 #![doc(html_logo_url = "https://hyperquark.edgecompute.app/logo.png")]
 #![doc(html_favicon_url = "https://hyperquark.edgecompute.app/favicon.ico")]
 #![warn(clippy::cargo, clippy::nursery, clippy::pedantic)]
@@ -35,6 +40,11 @@
 #![allow(
     clippy::option_if_let_else,
     reason = "no clear reason why this is better"
+)]
+#![allow(
+    clippy::cast_possible_wrap,
+    clippy::cast_possible_truncation,
+    reason = "too many instances where it really shouldn't matter"
 )]
 #![deny(clippy::allow_attributes, clippy::allow_attributes_without_reason)]
 #![warn(

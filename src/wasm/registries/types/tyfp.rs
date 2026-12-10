@@ -1,5 +1,8 @@
 //! Functional programming in the type system. Or something like that.
 
+use core::gca;
+use core::marker::PhantomData;
+
 #[macro_export]
 macro_rules! ty_list {
     ($first:ty, $($rest:ty),*) => {($first, ty_list!($($rest),*))};
@@ -33,6 +36,7 @@ where
 
 pub trait ListLen {
     const LEN: usize;
+    const LEN_SUC: usize = const { Self::LEN + 1 };
 }
 
 impl ListLen for () {
@@ -43,7 +47,7 @@ impl<Head, Tail> ListLen for (Head, Tail)
 where
     Tail: ListLen,
 {
-    const LEN: usize = Tail::LEN + 1;
+    const LEN: usize = Tail::LEN_SUC;
 }
 
 pub trait Reverse: List {
@@ -102,10 +106,10 @@ where
     Tail: Filter<Cond>,
     Cond: Func,
     Cond::Func<Head>: Bool,
-    (Head, Tail): FilterResult<Cond, { <Cond::Func<Head> as Bool>::BOOL }>,
+    (Head, Tail): FilterResult<Cond, gca!(<Cond::Func<Head> as Bool>::BOOL)>,
 {
     type Filtered =
-        <(Head, Tail) as FilterResult<Cond, { <Cond::Func<Head> as Bool>::BOOL }>>::FilterResult;
+        <(Head, Tail) as FilterResult<Cond, gca!(<Cond::Func<Head> as Bool>::BOOL)>>::FilterResult;
 }
 
 pub trait All<Cond: Func>: List {
@@ -123,6 +127,23 @@ where
     Tail: All<Cond>,
 {
     const ALL: bool = <Cond::Func<Head> as Bool>::BOOL && <Tail as All<Cond>>::ALL;
+}
+
+pub trait Any<Cond: Func>: List {
+    const ANY: bool;
+}
+
+impl<Cond: Func> Any<Cond> for () {
+    const ANY: bool = false;
+}
+
+impl<Cond, Head, Tail> Any<Cond> for (Head, Tail)
+where
+    Cond: Func,
+    Cond::Func<Head>: Bool,
+    Tail: Any<Cond>,
+{
+    const ANY: bool = <Cond::Func<Head> as Bool>::BOOL || <Tail as Any<Cond>>::ANY;
 }
 
 pub trait Map<F: Func>: List {
@@ -155,10 +176,69 @@ pub trait True {}
 
 impl True for ConstSat<true> {}
 
+const GTZ<const I: usize>: bool = I > 0;
+const PREC<const I: usize>: usize = if I > 0 {
+    I - 1
+} else {
+    0 // TODO: make this panic instead if possible?
+};
+
 impl<const I: usize, Head, Tail> ListItem<I> for (Head, Tail)
 where
-    ConstSat<{ I > 0 }>: True,
-    Tail: ListItem<{ I - 1 }>,
+    ConstSat<gca!(GTZ::<I>)>: True,
+    Tail: ListItem<gca!(PREC::<I>)>,
 {
     type Get = Tail::Get;
+}
+
+trait Refl<T> {}
+impl<T> Refl<T> for T {}
+
+pub struct EqFunc<T>(PhantomData<T>);
+
+impl<U> Func for EqFunc<U> {
+    type Func<T> = TyEqBool<T, U>;
+}
+
+pub struct TyEqBool<T, U>(PhantomData<(T, U)>);
+
+impl<T, U> Bool for TyEqBool<T, U> {
+    default const BOOL: bool = false;
+}
+
+impl<T, U> Bool for TyEqBool<T, U>
+where
+    T: Refl<U>,
+{
+    const BOOL: bool = true;
+}
+
+pub trait MaybeCons<const CONS: bool>: List {
+    type MaybeConsed: List;
+}
+
+impl<Head, Tail: List> MaybeCons<true> for (Head, Tail) {
+    type MaybeConsed = (Head, Tail);
+}
+
+impl<Head, Tail: List> MaybeCons<false> for (Head, Tail) {
+    type MaybeConsed = Tail;
+}
+
+pub trait MakeUnique {
+    type MadeUnique: List;
+}
+
+impl MakeUnique for () {
+    type MadeUnique = ();
+}
+
+impl<Head, Tail> MakeUnique for (Head, Tail)
+where
+    Tail: List + MakeUnique + Any<EqFunc<Head>>,
+    (Head, <Tail as MakeUnique>::MadeUnique): MaybeCons<gca!(<Tail as Any<EqFunc<Head>>>::ANY)>,
+{
+    type MadeUnique = <(Head, <Tail as MakeUnique>::MadeUnique) as MaybeCons<
+        gca!(<Tail as Any<EqFunc<Head>>>::ANY),
+    >>::MaybeConsed;
 }

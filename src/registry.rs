@@ -256,6 +256,7 @@ where
         self.0.register(key, value)
     }
 
+    #[must_use]
     pub fn registration<T>() -> (R::Key, R::Value)
     where
         T: NamedRegistryItem<R::Value>,

@@ -2,8 +2,8 @@ use alloc::collections::btree_map;
 use core::ops::Deref;
 
 use wasm_encoder::{
-    self, AbstractHeapType, CodeSection, FieldType, Function, FunctionSection, HeapType,
-    Instruction as WInstruction, RefType, StorageType, ValType,
+    self, AbstractHeapType, CodeSection, Function, FunctionSection, HeapType,
+    Instruction as WInstruction, RefType, ValType,
 };
 use wasm_gen::wasm;
 
@@ -12,9 +12,7 @@ use crate::instructions::{IrOpcode, TPollStruct, TWaitingThreadArray, wrap_instr
 use crate::ir::{Event, PartialStep, Proc, RcVar, Step, StepIndex};
 use crate::prelude::*;
 use crate::wasm::registries::TypeRegistry;
-use crate::wasm::registries::types::{
-    TArray, TConstField, TMutField, TNonNullable, TStackArray, TStepFunc, TStruct, TType,
-};
+use crate::wasm::registries::types::{TNonNullable, TStackArray, TType};
 
 #[derive(Clone, Debug)]
 pub enum Instruction {
@@ -37,7 +35,6 @@ impl Instruction {
         threads_count_global: u32,
         spawn_new_thread_func: u32,
         spawn_thread_in_stack_func: u32,
-        threadss_global: u32,
         imported_func_count: u32,
         static_func_count: u32,
         imported_global_count: u32,
@@ -115,7 +112,7 @@ impl Instruction {
                     .collect::<HQResult<Vec<_>>>()?;
                 let waiting_thread_array_type = TWaitingThreadArray::ty(types)?;
                 let poll_struct_type = TPollStruct::ty(types)?;
-                let step_func_type = TStepFunc::ty(types)?;
+                // let step_func_type = TStepFunc::ty(types)?;
 
                 let poll_step_index: u32 = poll_step
                     .0
@@ -139,13 +136,17 @@ impl Instruction {
                 .chain(
                     broadcast_and_target_indices
                         .iter()
-                        .map(|&(i, target)| {
+                        .enumerate()
+                        .map(|(i, &(step, target))| {
                             // todo: should these should begin execution in the same step?
                             Ok([
                                 WInstruction::LocalGet(*arr_local),
+                                WInstruction::I32Const(i as i32),
                                 WInstruction::I32Const(target as i32),
-                                WInstruction::RefFunc(i + imported_func_count + static_func_count),
-                                WInstruction::RefCastNonNull(step_func_type),
+                                WInstruction::RefFunc(
+                                    step + imported_func_count + static_func_count,
+                                ),
+                                // WInstruction::RefCastNonNull(step_func_type),
                                 WInstruction::RefNull(HeapType::Abstract {
                                     shared: false,
                                     ty: AbstractHeapType::Struct,
@@ -166,13 +167,13 @@ impl Instruction {
                     WInstruction::RefFunc(
                         poll_step_index + imported_func_count + static_func_count,
                     ),
-                    WInstruction::RefCastNonNull(step_func_type),
+                    // WInstruction::RefCastNonNull(step_func_type),
                     WInstruction::LocalGet(*arr_local),
                     WInstruction::StructNew(poll_struct_type),
                     WInstruction::RefFunc(
                         next_step_index + imported_func_count + static_func_count,
                     ),
-                    WInstruction::RefCastNonNull(step_func_type),
+                    // WInstruction::RefCastNonNull(step_func_type),
                     WInstruction::Call(spawn_thread_in_stack_func + imported_func_count),
                 ])
                 .collect()
@@ -424,11 +425,10 @@ impl StepFunc {
         threads_count_global: u32,
         spawn_new_thread_func: u32,
         spawn_thread_in_stack_func: u32,
-        threadss_global: u32,
         imported_func_count: u32,
         static_func_count: u32,
         imported_global_count: u32,
-        steps: &Rc<RefCell<Vec<StepFunc>>>,
+        steps: &Rc<RefCell<Vec<Self>>>,
     ) -> HQResult<()> {
         let mut func = Function::new_with_locals_types(self.locals.take());
         for instruction in self.instructions().take() {
@@ -438,7 +438,6 @@ impl StepFunc {
                 threads_count_global,
                 spawn_new_thread_func,
                 spawn_thread_in_stack_func,
-                threadss_global,
                 imported_func_count,
                 static_func_count,
                 imported_global_count,

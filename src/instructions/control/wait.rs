@@ -1,10 +1,9 @@
-use wasm_encoder::{AbstractHeapType, ConstExpr, FieldType, HeapType, StorageType};
+use wasm_encoder::{ConstExpr, FieldType, HeapType, StorageType};
 
 use super::super::prelude::*;
 use crate::instructions_test;
 use crate::ir::StepIndex;
 use crate::wasm::registries::functions::static_functions::SpawnThreadInStack;
-use crate::wasm::registries::types::{TStepFunc, TType};
 use crate::wasm::{GlobalExportable, GlobalMutable, StepFunc};
 
 #[derive(Clone, Debug)]
@@ -63,7 +62,7 @@ pub fn wasm(
         ),
     )?;
 
-    let step_func_ty = TStepFunc::ty(func.registries().types())?;
+    // let step_func_ty = TStepFunc::ty(func.registries().types())?;
 
     Ok(
         if t1.contains(IrType::FloatNeg) {
@@ -82,11 +81,8 @@ pub fn wasm(
                 LocalSet(struct_local),
                 LocalGet((func.params().len() - 2).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
                 #LazyStepRef(*poll_step),
-                RefCastNonNull(step_func_ty),
                 LocalGet(struct_local),
-                RefCastNullable(HeapType::Abstract { shared: false, ty: AbstractHeapType::Struct }),
                 #LazyStepRef(*next_step),
-                RefCastNonNull(step_func_ty),
                 #StaticFunctionCall(spawn_thread_in_stack_func),
             ]
         ).collect()

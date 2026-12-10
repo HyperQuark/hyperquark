@@ -11,11 +11,9 @@ use wasm_gen::wasm;
 use super::{ExternalEnvironment, Registries};
 use crate::ir::{Event, IrProject, IrType, StepIndex};
 use crate::prelude::*;
-use crate::wasm::registries::TypeRegistry;
 use crate::wasm::registries::functions::static_functions::{
     SpawnNewThread, SpawnThreadInStack, Tick, UnreachableDbg,
 };
-use crate::wasm::registries::types::{TStepFunc, TType};
 use crate::wasm::{StepFunc, StringsTable, WasmFlags};
 
 /// A respresentation of a WASM representation of a project. Cannot be created directly;
@@ -170,7 +168,6 @@ impl WasmProject {
                 self.threads_count_global()?,
                 self.spawn_new_thread_func()?,
                 self.spawn_thread_in_stack_func()?,
-                self.threadss_global()?,
                 self.imported_func_count()?,
                 static_func_count,
                 self.imported_global_count()?,
@@ -184,7 +181,6 @@ impl WasmProject {
             &mut exports,
             static_func_count,
             self.steps(),
-            self.registries().types(),
         )?;
 
         codes.function(&start_func);
@@ -388,7 +384,6 @@ impl WasmProject {
         exports: &mut ExportSection,
         static_func_count: u32,
         steps: &Rc<RefCell<Vec<StepFunc>>>,
-        types: &Rc<TypeRegistry>,
     ) -> HQResult<u32> {
         let mut func = Function::new(vec![]);
 
@@ -408,7 +403,6 @@ impl WasmProject {
                             .target_index() as i32
                     ),
                     RefFunc(i + self.imported_func_count()? + static_func_count),
-                    RefCastNonNull(TStepFunc::ty(types)?),
                     RefNull(HeapType::Abstract {
                         shared: false,
                         ty: AbstractHeapType::Struct
@@ -427,7 +421,6 @@ impl WasmProject {
                 self.threads_count_global()?,
                 self.spawn_new_thread_func()?,
                 self.spawn_thread_in_stack_func()?,
-                self.threadss_global()?,
                 self.imported_func_count()?,
                 static_func_count,
                 self.imported_global_count()?,
@@ -451,7 +444,6 @@ impl WasmProject {
                 self.threads_count_global()?,
                 self.spawn_new_thread_func()?,
                 self.spawn_thread_in_stack_func()?,
-                self.threadss_global()?,
                 self.imported_func_count()?,
                 static_func_count,
                 self.imported_global_count()?,
@@ -480,7 +472,6 @@ impl WasmProject {
         exports: &mut ExportSection,
         static_func_count: u32,
         steps: &Rc<RefCell<Vec<StepFunc>>>,
-        types: &Rc<TypeRegistry>,
     ) -> HQResult<()> {
         let event_funcs = self
             .events
@@ -502,7 +493,6 @@ impl WasmProject {
                         exports,
                         static_func_count,
                         steps,
-                        types,
                     )?,
                 )))
             })
@@ -557,7 +547,6 @@ impl WasmProject {
                     self.threads_count_global()?,
                     self.spawn_new_thread_func()?,
                     self.spawn_thread_in_stack_func()?,
-                    self.threadss_global()?,
                     self.imported_func_count()?,
                     static_func_count,
                     self.imported_global_count()?,

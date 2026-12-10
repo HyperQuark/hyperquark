@@ -1,4 +1,3 @@
-use wasm_encoder::{FieldType, HeapType, RefType, StorageType, ValType};
 use wasm_gen::wasm_const;
 
 use super::{MaybeStaticFunction, StaticFunction};

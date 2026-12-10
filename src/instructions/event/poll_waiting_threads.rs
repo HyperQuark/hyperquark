@@ -28,7 +28,7 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
 
     let arr_len_local = func.local(ValType::I32)?;
     let i_local = func.local(ValType::I32)?;
-    let stack_local = func.local(<TNullable<TStackStruct>>::ty(&types)?)?;
+    let stack_local = func.local(<TNullable<TStackArray>>::ty(&types)?)?;
     let wait_local = func.local(ValType::I32)?;
     func.free_local(arr_len_local)?;
     func.free_local(stack_local)?;
@@ -38,7 +38,7 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
     let dyn_array_len = func
         .registries()
         .static_functions()
-        .register::<DynArrayLen<TNullable<TStackArray>>, _>()?;
+        .register::<DynArrayLen<TNullable<TStackStruct>>, _>()?;
 
     Ok(wasm![
         LocalGet(1), // this step should never have additional function arguments so this is fine
@@ -73,12 +73,14 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
             BrIf(0),
 
             LocalGet(stack_local),
+            RefAsNonNull,
             #StaticFunctionCall(dyn_array_len),
             I32Eqz,
             If(WasmBlockType::Empty),
                 LocalGet(arr_local),
                 LocalGet(i_local),
                 RefNull(TStackArray::ty(&types)?),
+                ArraySet(thread_array_type),
                 Br(1),
             End,
 

@@ -4,7 +4,6 @@ use super::super::prelude::*;
 use crate::ir::StepIndex;
 use crate::wasm::StepFunc;
 use crate::wasm::registries::functions::static_functions::{MarkWaitingFlag, SpawnThreadInStack};
-use crate::wasm::registries::types::{TStepFunc, TType};
 
 #[derive(Clone, Debug)]
 pub struct Fields {
@@ -42,7 +41,7 @@ pub fn wasm(
         heap_type: HeapType::Concrete(i8_struct_type),
     }); // TODO: rust-type-ify these types
 
-    let step_func_ty = TStepFunc::ty(func.registries().types())?;
+    // let step_func_ty = TStepFunc::ty(func.registries().types())?;
 
     let struct_local = func.local(struct_valtype)?;
     func.free_local(struct_local)?;
@@ -70,11 +69,9 @@ pub fn wasm(
                 .map_err(|_| make_hq_bug!("local index out of bounds"))?
         ),
         #LazyStepRef(*poll_step),
-        RefCastNonNull(step_func_ty),
         StructNewDefault(i8_struct_type),
         LocalTee(struct_local),
         #LazyStepRef(*next_step),
-        RefCastNonNull(step_func_ty),
         #StaticFunctionCall(spawn_thread_func),
         LocalGet(struct_local),
         Call(queue_ask),

@@ -4,7 +4,7 @@ use super::super::prelude::*;
 use crate::instructions_test;
 use crate::ir::{Proc, StepIndex};
 use crate::wasm::registries::functions::static_functions::SpawnThreadInStack;
-use crate::wasm::registries::types::{TStepFunc, TType};
+use crate::wasm::registries::types::TStepFunc;
 use crate::wasm::{StepFunc, WasmProject};
 
 #[derive(Clone, Debug)]
@@ -36,7 +36,7 @@ pub fn wasm(
         hq_bug!("nonwarped_specific_proc didn't exist for call_nonwarp")
     };
 
-    let step_func_ty = TStepFunc::ty(func.registries().types())?;
+    // let step_func_ty = TStepFunc::ty(func.registries().types())?;
 
     let arg_struct_type = func.registries().types().struct_(
         (*nonwarped_specific_proc.arg_vars())
@@ -99,15 +99,12 @@ pub fn wasm(
         LocalSet(arg_struct_local),
         LocalGet((func.params().len() - 2).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         #LazyNonWarpedProcRef(Rc::clone(proc)),
-        RefCastNonNull(step_func_ty),
         LocalGet(arg_struct_local),
         #LazyStepRef(*next_step),
-        RefCastNonNull(step_func_ty),
         #StaticFunctionCall(spawn_thread_in_stack),
         LocalGet((func.params().len() - 2).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         LocalGet(arg_struct_local),
         #LazyNonWarpedProcRef(Rc::clone(proc)),
-        RefCastNonNull(step_func_ty),
         ReturnCallRef(func.registries().types().register_comp::<TStepFunc, _>()?)
     ]);
 
