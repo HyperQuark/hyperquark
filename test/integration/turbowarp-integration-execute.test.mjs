@@ -19,6 +19,7 @@ import { ProjectRunner } from "../../playground/lib/project-runner.js";
 import { sb3_to_wasm, WasmFlags } from "../../js/compiler/hyperquark.js";
 import { WasmStringType } from "../../js/no-compiler/hyperquark";
 import { defaultSettings } from "../../playground/lib/settings.js";
+import { unsetup } from "../../js/shared.ts";
 
 /**
  * @fileoverview Transform each sb2 in test/fixtures/execute into a test.
@@ -67,6 +68,7 @@ const makeTestRenderer = () =>
       createSVGSkin: () => 0,
       createTextSkin: () => 0,
       updateDrawableSkinId() {},
+      setDrawableOrder() {},
     },
     {
       set(t, p, v) {
@@ -96,7 +98,7 @@ describe("Integration tests", () => {
         ].includes(uri),
     );
   for (const uri of files) {
-    test.sequential(`${uri} (default flags)`, async ({ skip }) => {
+    test(`${uri} (default flags)`, async ({ skip }) => {
       let plannedCount = 0;
       let testCount = 0;
       let didEnd = false;
@@ -201,6 +203,8 @@ describe("Integration tests", () => {
       runner.flag_clicked();
 
       await runner.run();
+
+      unsetup();
 
       // Verify test end was called
       if (!didEnd) {
