@@ -23,8 +23,8 @@ use crate::instructions::{
     DataListcontentsFields, DataReplaceitemoflistFields, DataSetvariabletoFields,
     DataTeevariableFields, DataVariableFields, DataVisvariableFields, EventBroadcastAndWaitFields,
     EventBroadcastFields, HqBooleanFields, HqCastFields, HqFloatFields, HqIntegerFields,
-    HqTextFields, HqYieldFields, IrOpcode, LayerChangeDirection,
-    LooksGoforwardbackwardlayersFields, LooksSayFields, LooksThinkFields,
+    HqTextFields, HqYieldFields, IrOpcode, Layer, LayerChangeDirection,
+    LooksGoforwardbackwardlayersFields, LooksGotofrontbackFields, LooksSayFields, LooksThinkFields,
     ProceduresCallNonwarpFields, ProceduresCallWarpFields, SensingAskandwaitFields, YieldMode,
 };
 use crate::prelude::*;
@@ -265,6 +265,28 @@ fn block_to_ir(
             vec![IrOpcode::looks_goforwardbackwardlayers(
                 LooksGoforwardbackwardlayersFields { direction },
             )]
+        }
+        BlockOpcode::looks_gotofrontback => {
+            let (Sb3Field::Value((Some(val),)) | Sb3Field::ValueId(Some(val), _)) =
+                block_info.fields.get("FRONT_BACK").ok_or_else(|| {
+                    make_hq_bad_proj!("invalid project.json - missing field FRONT_BACK")
+                })?
+            else {
+                hq_bad_proj!("invalid project.json - missing value for FRONT_BACK field")
+            };
+            let VarVal::String(forward_backward) = val else {
+                hq_bad_proj!("invalid project.json - non-string value for FRONT_BACK field")
+            };
+            let layer = match forward_backward {
+                "front" => Layer::Front,
+                "back" => Layer::Back,
+                _ => hq_bad_proj!(
+                    "invalid project.json - FRONT_BACK field must be either \"front\" or \"back\""
+                ),
+            };
+            vec![IrOpcode::looks_gotofrontback(LooksGotofrontbackFields {
+                layer,
+            })]
         }
         BlockOpcode::operator_join => vec![IrOpcode::operator_join],
         BlockOpcode::operator_length => vec![IrOpcode::operator_length],

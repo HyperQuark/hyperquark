@@ -75,7 +75,8 @@ fn input_names(block_info: &BlockInfo, context: &StepContext) -> HQResult<Vec<St
             | BlockOpcode::sensing_mousedown
             | BlockOpcode::motion_xposition
             | BlockOpcode::motion_yposition
-            | BlockOpcode::sensing_keyoptions => vec![],
+            | BlockOpcode::sensing_keyoptions
+            | BlockOpcode::looks_gotofrontback => vec![],
             BlockOpcode::sensing_askandwait => vec!["QUESTION"],
             BlockOpcode::event_broadcast | BlockOpcode::event_broadcastandwait => {
                 vec!["BROADCAST_INPUT"]
