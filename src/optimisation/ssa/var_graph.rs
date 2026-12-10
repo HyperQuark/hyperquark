@@ -8,7 +8,8 @@ use crate::instructions::{
     ControlIfElseFields, ControlLoopFields, DataAddtolistFields, DataInsertatlistFields,
     DataItemoflistFields, DataReplaceitemoflistFields, DataSetvariabletoFields,
     DataTeevariableFields, DataVariableFields, HqYieldFields, IrOpcode, ProceduresArgumentFields,
-    ProceduresCallNonwarpFields, ProceduresCallWarpFields, YieldMode,
+    ProceduresArgumentWriteFields, ProceduresCallNonwarpFields, ProceduresCallWarpFields,
+    YieldMode,
 };
 use crate::ir::{InlinedStep, IrType, ProcContext, RcList, RcVar, Step, StepIndex};
 use crate::prelude::*;
@@ -211,12 +212,28 @@ impl VarGraph {
                         continue 'opcode_loop;
                     }
                     if !do_ssa {
-                        let pop_node = self.add_node(Some(StackOperation::Pop(VarTarget::Var(
-                            var.try_borrow()?.clone(),
+                        let gvar = &var.try_borrow()?.clone();
+                        self.add_node_at_end(Some(StackOperation::Pop(VarTarget::Var(
+                            //var.try_borrow()?.clone(),
+                            variable_maps.use_current_ssa_for_global::<_, _, _, HQResult<_>>(
+                                gvar,
+                                |_| hq_bug!("got SSA'd variable when SSA was disabled"),
+                                |var_index, arg_var| {
+                                    opcode_replacements.push((
+                                        i,
+                                        IrOpcode::procedures_argument_write(
+                                            ProceduresArgumentWriteFields {
+                                                index: var_index,
+                                                arg_var: arg_var.clone(),
+                                                in_warped: true,
+                                            },
+                                        ),
+                                    ));
+                                    Ok(arg_var.clone())
+                                },
+                                || Ok(gvar.clone()),
+                            )?,
                         ))));
-                        let last_node = *self.exit_node().borrow();
-                        self.add_edge(last_node, pop_node, EdgeType::Forward);
-                        *self.exit_node().borrow_mut() = pop_node;
                         continue 'opcode_loop;
                     }
                     let new_variable = RcVar::new_empty();
@@ -228,12 +245,9 @@ impl VarGraph {
                     *var.try_borrow_mut()? = new_variable;
                     *first_write.try_borrow_mut()? = true;
                     *locality.try_borrow_mut()? = true;
-                    let pop_node = self.add_node(Some(StackOperation::Pop(VarTarget::Var(
+                    self.add_node_at_end(Some(StackOperation::Pop(VarTarget::Var(
                         var.try_borrow()?.clone(),
                     ))));
-                    let last_node = *self.exit_node().borrow();
-                    self.add_edge(last_node, pop_node, EdgeType::Forward);
-                    *self.exit_node().borrow_mut() = pop_node;
                 }
                 IrOpcode::data_teevariable(DataTeevariableFields {
                     var,
@@ -931,7 +945,7 @@ impl VarGraph {
                     .or_insert_with(Vec::new)
                     .push(((block_ssa.clone(), true), new_var.clone()));
             }
-            variable_maps.ssa.insert(global.clone(), new_var.clone());
+            variable_maps.ssa.insert(global, new_var);
         }
 
         for (block, var_writes) in &block_var_writes {
