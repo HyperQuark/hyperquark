@@ -208,7 +208,7 @@ export class ProjectRunner extends EventTarget {
     let previousTickStartTime = startTime;
     $outertickloop: while (this.#running) {
       if (this.#timeout && Date.now() - startTime > this.#timeout) {
-        return this.dispatchEcent(new CustomEvent("timeout"));
+        return this.dispatchEvent(new CustomEvent("timeout"));
       }
       let thisTickStartTime = Date.now();
       if (typeof this.#sensing_timer !== "undefined") {
