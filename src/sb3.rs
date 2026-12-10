@@ -5,6 +5,8 @@
 //! `sb3` files must be unzipped first. See <https://en.scratch-wiki.info/wiki/Scratch_File_Format>
 //! for a loose informal specification.
 
+use core::str::FromStr;
+
 use enum_field_getter::EnumFieldGetter;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -480,14 +482,14 @@ impl TryFrom<String> for Sb3Project {
     type Error = HQError;
 
     fn try_from(string: String) -> Result<Self, Self::Error> {
-        (&string[..]).try_into()
+        string[..].parse()
     }
 }
 
-impl TryFrom<&str> for Sb3Project {
-    type Error = HQError;
+impl FromStr for Sb3Project {
+    type Err = HQError;
 
-    fn try_from(string: &str) -> Result<Self, Self::Error> {
+    fn from_str(string: &str) -> Result<Self, Self::Err> {
         use serde_json::error::Category;
         let sb3: Result<Self, serde_json::Error> = serde_json::from_str(string);
         match sb3 {

@@ -26,7 +26,6 @@ macro_rules! instructions_test {
     } => {
         #[cfg(test)]
         mod $module {
-            #![expect(clippy::allow_attributes, reason = "might not always trigger")]
 
             use super::{output_type, acceptable_inputs};
             use $crate::prelude::*;

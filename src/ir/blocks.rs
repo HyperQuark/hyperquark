@@ -346,7 +346,7 @@ fn block_to_ir(
                 "log" => vec![IrOpcode::operator_log],
                 "e ^" => vec![IrOpcode::operator_exp],
                 "10 ^" => vec![IrOpcode::operator_pow10],
-                other => hq_bad_proj!("unknown mathop {}", other),
+                other => hq_bad_proj!("unknown mathop {other}"),
             }
         }
         BlockOpcode::operator_random => vec![IrOpcode::operator_random],
@@ -1238,7 +1238,7 @@ fn block_to_ir(
                 "other scripts in sprite" => {
                     hq_todo!("control_stop other scripts in sprite")
                 }
-                other => hq_bad_proj!("unknown mathop {}", other),
+                other => hq_bad_proj!("unknown mathop {other}"),
             }
         }
 
@@ -1752,13 +1752,13 @@ fn block_to_ir(
                 .costumes()
                 .iter()
                 .position(|costume| costume.name == name)
-                .ok_or_else(|| make_hq_bad_proj!("missing costume with name {}", name))?;
+                .ok_or_else(|| make_hq_bad_proj!("missing costume with name {name}"))?;
             vec![IrOpcode::hq_integer(HqIntegerFields(
                 (index + 1)
                     .try_into()
                     .map_err(|_| make_hq_bug!("costume index out of bounds"))?,
             ))]
         }
-        other => hq_todo!("unimplemented block: {:?}", other),
+        other => hq_todo!("unimplemented block: {other:?}"),
     })
 }

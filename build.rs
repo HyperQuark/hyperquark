@@ -157,7 +157,7 @@ impl IrOpcode {{
         inputs: Rc<[crate::ir::IrType]>,
     ) -> HQResult<crate::ir::ReturnType> {{
         if inputs.iter().any(crate::ir::IrType::is_none) {{
-            hq_bug!("got none input type :scream: \n at opcode {{:}}", self)
+            hq_bug!("got none input type :scream: \n at opcode {{self}}")
         }}
         if let Self::procedures_call_warp(_) = self {{
             // special case for procedure calls because they can accumulate a LOT

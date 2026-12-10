@@ -51,7 +51,7 @@ pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstr
             hq_bug!("bad input")
         }
     } else {
-        hq_bug!("bad input: {:?}", inputs)
+        hq_bug!("bad input: {inputs:?}")
     }
     .into_iter()
     .chain(wasm![

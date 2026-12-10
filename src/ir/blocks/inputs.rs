@@ -127,7 +127,7 @@ fn input_names(block_info: &BlockInfo, context: &StepContext) -> HQResult<Vec<St
                 };
                 proc.arg_ids().iter().map(|b| &**b).collect()
             }
-            other => hq_todo!("unimplemented input_names for {:?}", other),
+            other => hq_todo!("unimplemented input_names for {other:?}"),
         }
         .into_iter()
         .map(String::from)
@@ -167,7 +167,7 @@ pub fn inputs(
                     }
                     BlockArrayOrId::Id(id) => from_block(
                         blocks.get(id).ok_or_else(|| {
-                            make_hq_bad_proj!("block for input {} doesn't exist", name)
+                            make_hq_bad_proj!("block for input {name} doesn't exist")
                         })?,
                         blocks,
                         context,
@@ -176,7 +176,7 @@ pub fn inputs(
                         flags,
                     ),
                 },
-                _ => hq_bad_proj!("missing input block for {}", name),
+                _ => hq_bad_proj!("missing input block for {name}"),
             }
         })
         .collect::<HQResult<Vec<_>>>()?

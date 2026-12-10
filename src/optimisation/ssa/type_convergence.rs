@@ -125,8 +125,7 @@ fn visit_graph(
                 *joining_this.try_borrow_mut()? += 1;
                 hq_assert!(
                     !joining_edges.contains_key(&in_edge.id()),
-                    "tried to add duplicate edge {:?} to joining_edges",
-                    in_edge
+                    "tried to add duplicate edge {in_edge:?} to joining_edges"
                 );
                 joining_edges.insert(in_edge.id(), Rc::clone(&joining_this));
             }

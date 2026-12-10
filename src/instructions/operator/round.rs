@@ -11,7 +11,7 @@ pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstr
             F64Nearest,
         ]
     } else {
-        hq_bug!("bad input: {:?}", inputs)
+        hq_bug!("bad input: {inputs:?}")
     })
 }
 

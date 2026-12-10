@@ -1,4 +1,8 @@
 #![allow(clippy::enum_glob_use, reason = "easier and little risk of pollution")]
+#![allow(
+    clippy::float_cmp,
+    reason = "false positives within wasm_bindgen attr macro"
+)]
 
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;

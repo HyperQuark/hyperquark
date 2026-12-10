@@ -132,6 +132,7 @@ impl<T: TType<ValType> + TDefaultable> NamedRegistryItem<MaybeStaticFunction> fo
     };
 }
 
+#[expect(unused, reason = "not needed yet")]
 /// Sets an element of a dynamic (resizeable) array
 ///
 /// Takes 3 parameters:
