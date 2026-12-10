@@ -39,6 +39,9 @@ pub struct StaticFunction {
     pub export: Option<Box<str>>,
 }
 
+type MaybePopulateFn =
+    fn(&WasmProject, &IndexMap<Box<str>, MaybeStaticFunction>) -> HQResult<Option<StaticFunction>>;
+
 /// A `const`-able representation of a static function.
 ///
 /// `maybe_populate` should return a `Some(StaticFunction)` if the function instructions
@@ -51,11 +54,8 @@ pub struct StaticFunction {
 #[derive(Clone)]
 pub struct MaybeStaticFunction {
     pub static_function: Option<StaticFunction>,
-    pub maybe_populate: fn(
-        &WasmProject,
-        &IndexMap<Box<str>, MaybeStaticFunction>,
-    ) -> HQResult<Option<StaticFunction>>,
-    pub register_deps: fn() -> Vec<(Box<str>, MaybeStaticFunction)>,
+    pub maybe_populate: MaybePopulateFn,
+    pub register_deps: fn() -> Vec<(Box<str>, Self)>,
 }
 
 pub struct StaticFunctionRegistrar;

@@ -288,7 +288,10 @@ mod test_util {
             .iter()
             .copied()
             .map(WasmProject::ir_type_to_wasm)
-            .chain([<TNonNullable<TStackArray>>::ty(registries.types())?, TypeRegistry::STRUCT_REF])
+            .chain([
+                <TNonNullable<TStackArray>>::ty(registries.types())?,
+                TypeRegistry::STRUCT_REF,
+            ])
             .collect::<Vec<_>>();
         let result = match output_type {
             ReturnType::Singleton(output) => vec![WasmProject::ir_type_to_wasm(output)],
@@ -322,8 +325,6 @@ mod test_util {
         proj.steps().borrow_mut().push(step_func);
 
         let wasm_bytes = proj.finish().unwrap().wasm_bytes;
-
-        std::fs::write("./wasm.wasm", &wasm_bytes);
 
         println!("{}", wasmprinter::print_bytes(wasm_bytes.clone()).unwrap());
 

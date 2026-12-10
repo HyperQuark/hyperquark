@@ -7,7 +7,7 @@ use crate::wasm::registries::StaticFunctionRegistry;
 use crate::wasm::registries::functions::StaticFunctionRegistrar;
 use crate::wasm::registries::functions::dyn_array::{DynArrayGet, DynArrayLen};
 use crate::wasm::registries::types::{
-    TDynArray, TNonNullable, TNullable, TStackArray, TStackStruct, TStepFunc, TTargetThreadArray,
+    TNonNullable, TNullable, TStackArray, TStackStruct, TStepFunc, TTargetThreadArray,
     TTargetThreadsStruct, TThreadArray, TType,
 };
 
@@ -24,6 +24,14 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
             ]
         },
         maybe_populate: |proj, static_functions| {
+            const LOCAL_TARGET_INDEX: u32 = 0;
+            const LOCAL_STACK_INDEX: u32 = 1;
+            const LOCAL_THREADS_NUM: u32 = 2;
+            const LOCAL_STACK_LEN: u32 = 3;
+            const LOCAL_THREAD_LIST: u32 = 4;
+            const LOCAL_THREAD: u32 = 5;
+            const LOCAL_STEP: u32 = 6;
+
             let types = Rc::clone(proj.registries().types());
 
             let stack_struct_type = types.register_comp::<TStackStruct, _>()?;
@@ -43,17 +51,11 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
 
             hq_assert!(targets_num > 0);
 
-            const LOCAL_TARGET_INDEX: u32 = 0;
-            const LOCAL_STACK_INDEX: u32 = 1;
-            const LOCAL_THREADS_NUM: u32 = 2;
-            const LOCAL_THREAD_LIST: u32 = 3;
-            const LOCAL_THREAD: u32 = 4;
-            const LOCAL_STEP: u32 = 5;
-
             Ok(Some(StaticFunction {
                 export: Some("tick".into()),
                 instructions: Box::from(wasm_const![
                     Loop(WasmBlockType::Empty),
+                    Block(WasmBlockType::Empty),
                     GlobalGet(threadss_global),
                     LocalGet(LOCAL_TARGET_INDEX),
                     ArrayGet(target_threads_array_type),
@@ -78,6 +80,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     I32Const(0),
                     LocalSet(LOCAL_STACK_INDEX),
                     Loop(WasmBlockType::Empty),
+                    Block(WasmBlockType::Empty),
                     LocalGet(LOCAL_THREAD_LIST),
                     LocalGet(LOCAL_STACK_INDEX),
                     Call(
@@ -93,9 +96,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     RefAsNonNull,
                     LocalTee(LOCAL_THREAD),
                     LocalGet(LOCAL_THREAD),
-                    RefCastNonNull(<TDynArray<TNullable<TStackStruct>>>::ty(&types)?),
                     LocalGet(LOCAL_THREAD),
-                    RefCastNonNull(<TDynArray<TNullable<TStackStruct>>>::ty(&types)?),
                     Call(
                         imported_func_count
                             + static_functions
@@ -106,6 +107,10 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                                     "static function dependency not registered"
                                 ))? as u32
                     ),
+                    LocalTee(LOCAL_STACK_LEN),
+                    I32Eqz,
+                    BrIf(0),
+                    LocalGet(LOCAL_STACK_LEN),
                     I32Const(1),
                     I32Sub,
                     Call(
@@ -130,6 +135,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                         field_index: 0,
                     },
                     CallRef(step_func_ty),
+                    End,
                     LocalGet(LOCAL_STACK_INDEX),
                     I32Const(1),
                     I32Add,
@@ -137,6 +143,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     LocalGet(LOCAL_THREADS_NUM),
                     I32LtS,
                     BrIf(0),
+                    End,
                     End,
                     LocalGet(LOCAL_TARGET_INDEX),
                     I32Const(1),
@@ -151,6 +158,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                 params: Box::new([]),
                 returns: Box::new([]),
                 locals: Box::new([
+                    ValType::I32,
                     ValType::I32,
                     ValType::I32,
                     ValType::I32,

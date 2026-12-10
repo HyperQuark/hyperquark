@@ -5,9 +5,7 @@ use crate::instructions_test;
 use crate::ir::{Step, StepIndex};
 use crate::wasm::StepFunc;
 use crate::wasm::registries::functions::static_functions::{DynArrayGet, DynArrayLen, DynArrayPop};
-use crate::wasm::registries::types::{
-    TDynArray, TNonNullable, TNullable, TStackStruct, TStepFunc, TType,
-};
+use crate::wasm::registries::types::{TNonNullable, TNullable, TStackStruct, TStepFunc, TType};
 
 #[derive(Debug, Clone)]
 pub enum YieldMode {
@@ -71,7 +69,7 @@ pub fn wasm(
             let stack_get =
                 static_functions.register::<DynArrayGet<TNullable<TStackStruct>>, _>()?;
 
-            let stack_array_ty = <TDynArray<TNullable<TStackStruct>>>::ty(&types)?;
+            // let stack_array_ty = <TDynArray<TNullable<TStackStruct>>>::ty(&types)?;
             let step_struct_ty = TStackStruct::ty(&types)?;
 
             let stack_local = (func.params().len() - 2) as u32;
@@ -81,24 +79,27 @@ pub fn wasm(
             func.free_local(step_struct_local)?;
             func.free_local(stack_len_local)?;
 
+            let threads_count = func.registries().globals().threads_count()?;
+
             wasm![
                 LocalGet(stack_local),
-                RefCastNonNull(stack_array_ty),
                 #StaticFunctionCall(pop_stack),
                 Drop,
                 LocalGet(stack_local),
-                RefCastNonNull(stack_array_ty),
                 #StaticFunctionCall(stack_len),
                 LocalTee(stack_len_local),
                 I32Eqz,
                 If(BlockType::Empty),
                 // Empty stack cleanup (if it happens at all) will happen in scheduler, not here.
+                #LazyGlobalGet(threads_count),
+                I32Const(1),
+                I32Sub,
+                #LazyGlobalSet(threads_count),
                 Return,
                 Else,
                 LocalGet(stack_local),
                 LocalGet(stack_local),
                 LocalGet(stack_local),
-                RefCastNonNull(stack_array_ty),
                 LocalGet(stack_len_local),
                 I32Const(1),
                 I32Sub,
@@ -130,8 +131,8 @@ pub fn wasm(
             let static_functions = Rc::clone(func.registries().static_functions());
             let types = Rc::clone(func.registries().types());
 
-            let stack_array_ty = <TDynArray<TNullable<TStackStruct>>>::ty(&types)?;
-            let step_func_ty = TStepFunc::ty(&types)?;
+            // let stack_array_ty = <TDynArray<TNullable<TStackStruct>>>::ty(&types)?;
+            // let step_func_ty = TStepFunc::ty(&types)?;
 
             let stack_local = (func.params().len() - 2) as u32;
 
@@ -142,16 +143,13 @@ pub fn wasm(
 
             wasm![
                 LocalGet(stack_local),
-                RefCastNonNull(stack_array_ty),
                 LocalGet(stack_local),
-                RefCastNonNull(stack_array_ty),
                 #StaticFunctionCall(stack_len),
                 I32Const(1),
                 I32Sub,
                 #StaticFunctionCall(stack_get),
                 RefAsNonNull,
                 #LazyStepRef(*step_index),
-                RefCastNonNull(step_func_ty),
                 StructSet { struct_type_index: TStackStruct::ty(&types)?, field_index: 0 },
                 Return
             ]

@@ -1,26 +1,9 @@
-use wasm_encoder::HeapType;
-
 use super::super::prelude::*;
 use crate::instructions_test;
 use crate::wasm::registries::functions::static_functions::DynArrayClear;
 use crate::wasm::registries::types::{
-    TNullable, TStackArray, TTargetThreadArray, TTargetThreadsStruct, TThreadArray, TType,
+    TNullable, TStackArray, TTargetThreadArray, TTargetThreadsStruct, TType,
 };
-
-fn clear_thread(
-    threads_count: u32,
-    threads_table: u32,
-    thread_struct_type: u32,
-) -> Vec<InternalInstruction> {
-    wasm![
-        I32Const(0),
-        #LazyGlobalSet(threads_count),
-        I32Const(0),
-        RefNull(HeapType::Concrete(thread_struct_type)),
-        TableSize(threads_table),
-        TableFill(threads_table),
-    ]
-}
 
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
     let local_target_counter = func.local(ValType::I32)?;

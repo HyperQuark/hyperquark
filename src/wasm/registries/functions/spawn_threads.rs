@@ -1,4 +1,4 @@
-use wasm_encoder::{BlockType as WasmBlockType, HeapType, MemArg, ValType};
+use wasm_encoder::{BlockType as WasmBlockType, MemArg, ValType};
 use wasm_gen::wasm_const;
 
 use super::{MaybeStaticFunction, StaticFunction};
@@ -9,7 +9,7 @@ use crate::wasm::registries::functions::StaticFunctionRegistrar;
 use crate::wasm::registries::functions::dyn_array::{DynArrayNew, DynArrayPop, DynArrayPush};
 use crate::wasm::registries::types::{
     TDynArray, TNonNullable, TNullable, TStackArray, TStackStruct, TStepFunc, TStructRef,
-    TTargetThreadArray, TTargetThreadsStruct, TThreadArray, TType,
+    TTargetThreadArray, TTargetThreadsStruct, TType,
 };
 
 type StackStructRef = TNullable<TStackStruct>;
@@ -42,7 +42,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnThreadInStack {
             let types = Rc::clone(proj.registries().types());
 
             let stack_struct_type = TStackStruct::ty(&types)?;
-            let stack_array_ty = <TDynArray<StackStructRef>>::ty(&types)?;
+            // let stack_array_ty = <TDynArray<StackStructRef>>::ty(&types)?;
 
             let dyn_array_pop = static_funcs
                 .get_index_of(&StaticFunctionRegistrar::name::<DynArrayPop<StackStructRef>>())
@@ -57,20 +57,16 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnThreadInStack {
                 export: None,
                 instructions: Box::from(wasm_const![
                     LocalGet(0),
-                    RefCastNonNull(stack_array_ty),
-                    Call(imported_func_count + dyn_array_pop),
-                    Drop,
-                    LocalGet(0),
-                    RefCastNonNull(stack_array_ty),
                     LocalGet(3),
-                    RefNull(HeapType::Abstract {
-                        shared: false,
-                        ty: wasm_encoder::AbstractHeapType::Struct
-                    }),
+                    LocalGet(0),
+                    Call(imported_func_count + dyn_array_pop),
+                    StructGet {
+                        struct_type_index: stack_struct_type,
+                        field_index: 1
+                    },
                     StructNew(stack_struct_type),
                     Call(imported_func_count + dyn_array_push), // TODO: this will do unnecessary bounds checks. Just mutate the last element.
                     LocalGet(0),
-                    RefCastNonNull(stack_array_ty),
                     LocalGet(1),
                     LocalGet(2),
                     StructNew(stack_struct_type),
@@ -97,8 +93,8 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnThreadInStack {
 /// - i32             - the index of the target to spawn a thread for
 /// - step funcref    - the step to spawn
 /// - ref null struct - the stack struct to spawn it with
-/// 
-/// Returns ref TStackArray
+///
+/// Returns ref `TStackArray`
 pub struct SpawnNewThread;
 impl NamedRegistryItem<MaybeStaticFunction> for SpawnNewThread {
     const VALUE: MaybeStaticFunction = MaybeStaticFunction {
@@ -130,9 +126,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnNewThread {
                     <TNonNullable<TStepFunc>>::ty(&types)?,
                     <TNullable<TStructRef>>::ty(&types)?,
                 ]),
-                returns: Box::from([
-                    <TNonNullable<TStackArray>>::ty(&types)?,
-                ]),
+                returns: Box::from([<TNonNullable<TStackArray>>::ty(&types)?]),
                 locals: Box::from([<TNonNullable<TDynArray<StackStructRef>>>::ty(&types)?]),
                 instructions: {
                     (wasm_const![
@@ -183,7 +177,6 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnNewThread {
                                     ))? as u32)
                         ),
                         LocalGet(3),
-                        RefCastNonNull(TStackArray::ty(&types)?),
                         Call(
                             imported_func_count
                                 + (static_funcs
@@ -195,7 +188,6 @@ impl NamedRegistryItem<MaybeStaticFunction> for SpawnNewThread {
                                     ))? as u32)
                         ),
                         LocalGet(3),
-                        RefCastNonNull(TStackArray::ty(&types)?),
                         End,
                     ] as &[_])
                         .into()
