@@ -54,7 +54,12 @@ impl GlobalRegistry {
 
     // threadss isn't a typo here - using the Haskell convention of adding extra s's to
     // the end of identifiers for nested lists
-    pub fn threadss<N>(&self, types: &Rc<TypeRegistry>, num_sprites: u32) -> HQResult<N>
+    pub fn threadss<N>(
+        &self,
+        types: &Rc<TypeRegistry>,
+        num_targets: u32,
+        initial_layers: &[u32],
+    ) -> HQResult<N>
     where
         N: TryFrom<usize>,
         <N as TryFrom<usize>>::Error: fmt::Debug,
@@ -69,20 +74,34 @@ impl GlobalRegistry {
             (
                 <TNonNullable<TTargetThreadArray> as TType<ValType>>::ty(types)?,
                 ConstExpr::extended(
-                    (0..=num_sprites) // stage + sprites
-                        .flat_map(|i| {
-                            [
-                                Instruction::I32Const(i as i32),
+                    (0..num_targets) // stage + sprites
+                        .map(|i| {
+                            Ok([
+                                Instruction::I32Const(
+                                    // TODO: have some assertions somewhere to guarantee that this behaves ok
+                                    initial_layers
+                                        .iter()
+                                        .position(|layer| *layer == i)
+                                        .ok_or_else(|| {
+                                            make_hq_bug!(
+                                                "couldn't find any sprite with layer {i}. Layers \
+                                                 are {initial_layers:?}"
+                                            )
+                                        })? as i32,
+                                ),
                                 Instruction::I32Const(8),
                                 Instruction::ArrayNewDefault(array_type),
                                 Instruction::I32Const(0),
                                 Instruction::StructNew(dyn_array_type),
                                 Instruction::StructNew(target_threads_struct_type),
-                            ]
+                            ])
                         })
+                        .collect::<HQResult<Box<[[_; _]]>>>()?
+                        .into_iter()
+                        .flatten()
                         .chain([Instruction::ArrayNewFixed {
                             array_type_index: array_array_type,
-                            array_size: num_sprites + 1,
+                            array_size: num_targets,
                         }]),
                 ), // TODO: initialise properly
                 GlobalMutable(true),

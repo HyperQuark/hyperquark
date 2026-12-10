@@ -81,7 +81,7 @@ macro_rules! instructions_test {
                     $($setup(&mut proj, flags());)?
                     let output_type_result = output_type(types.clone().into(), $(&$fields)?);
                     let registries = Rc::new(Registries::default());
-                    let step_func = StepFunc::new(Rc::clone(&registries), flags(), StepTarget::Sprite(0), 0, Rc::clone(proj.costume_names())).unwrap();
+                    let step_func = StepFunc::new(Rc::clone(&registries), flags(), StepTarget::Sprite(0), 0, Rc::clone(proj.costume_names()), Box::new([0])).unwrap();
                     let wasm_result = wasm(&step_func, types);
                     match (output_type_result.clone(), wasm_result.clone()) {
                         (Err(..), Ok(..)) | (Ok(..), Err(..)) => panic!("output_type result doesn't match wasm result for type(s) {:?}:\noutput_type: {:?},\nwasm: {:?}", ($($($type_arg,)*)?), output_type_result, wasm_result),
@@ -311,6 +311,7 @@ mod test_util {
             StepTarget::Sprite(0),
             0,
             Rc::clone(proj.costume_names()),
+            Box::new([0]),
         );
         let Ok(wasm) = wasm(&step_func, types) else {
             println!("skipping failed wasm");
@@ -377,6 +378,7 @@ mod test_util {
             StepTarget::Sprite(0),
             0,
             Rc::clone(proj.costume_names()),
+            Box::new([0]),
         );
         let drops = match output_type {
             ReturnType::Singleton(_) => 1,

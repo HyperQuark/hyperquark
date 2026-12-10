@@ -78,6 +78,10 @@ impl WasmProject {
         &self.steps
     }
 
+    pub const fn initial_layers(&self) -> &[u32] {
+        &self.initial_layers
+    }
+
     /// maps a broad IR type to a WASM type2
     #[must_use]
     pub fn ir_type_to_wasm(ir_type: IrType) -> ValType {
@@ -274,7 +278,7 @@ impl WasmProject {
             static_func_count,
         );
 
-        mem_layout::init_mem(&mut data, &self.initial_layers)?;
+        mem_layout::init_mem(&mut data, self.initial_layers())?;
 
         module
             .section(&types)
@@ -374,9 +378,11 @@ impl WasmProject {
         N: TryFrom<usize>,
         <N as TryFrom<usize>>::Error: fmt::Debug,
     {
-        self.registries()
-            .globals()
-            .threadss(self.registries().types(), self.costume_names().len() as u32)
+        self.registries().globals().threadss(
+            self.registries().types(),
+            self.costume_names().len() as u32,
+            self.initial_layers(),
+        )
     }
 
     #[expect(clippy::needless_pass_by_value, reason = "annoying to borrow a box")]
@@ -599,6 +605,12 @@ impl WasmProject {
                 })
                 .collect(),
         );
+        let initial_layers: Box<[u32]> = ir_project
+            .targets()
+            .try_borrow()?
+            .values()
+            .map(|target| target.initial_layer())
+            .collect();
         for (i, step) in ir_project.steps().try_borrow()?.iter().enumerate() {
             crate::log!("compiling step {i}");
             StepFunc::compile_step(
@@ -608,6 +620,7 @@ impl WasmProject {
                 Rc::clone(&registries),
                 flags,
                 Rc::clone(&costume_names),
+                initial_layers.clone(),
             )?;
         }
         // add thread event handlers for them
@@ -625,12 +638,7 @@ impl WasmProject {
             environment: ExternalEnvironment::WebBrowser,
             target_names: ir_project.targets().try_borrow()?.keys().cloned().collect(),
             costume_names,
-            initial_layers: ir_project
-                .targets()
-                .try_borrow()?
-                .values()
-                .map(|target| target.initial_layer())
-                .collect(),
+            initial_layers,
         })
     }
 }

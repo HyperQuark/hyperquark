@@ -256,6 +256,7 @@ pub struct StepFunc {
     // the actual target index, for interfacing with js
     target_index: u32,
     costume_names: Rc<Vec<Vec<Box<str>>>>,
+    initial_layers: Box<[u32]>,
 }
 
 impl StepFunc {
@@ -291,6 +292,10 @@ impl StepFunc {
         &self.costume_names
     }
 
+    pub const fn initial_layers(&self) -> &[u32] {
+        &self.initial_layers
+    }
+
     /// creates a new step function, with one paramter
     pub fn new(
         registries: Rc<Registries>,
@@ -298,6 +303,7 @@ impl StepFunc {
         target: StepTarget,
         target_index: u32,
         costume_names: Rc<Vec<Vec<Box<str>>>>,
+        initial_layers: Box<[u32]>,
     ) -> HQResult<Self> {
         Ok(Self {
             locals: RefCell::new(vec![]),
@@ -314,6 +320,7 @@ impl StepFunc {
             target,
             target_index,
             costume_names,
+            initial_layers,
         })
     }
 
@@ -328,6 +335,7 @@ impl StepFunc {
         target: StepTarget,
         target_index: u32,
         costume_names: Rc<Vec<Vec<Box<str>>>>,
+        initial_layers: Box<[u32]>,
     ) -> Self {
         Self {
             locals: RefCell::new(vec![]),
@@ -341,6 +349,7 @@ impl StepFunc {
             target,
             target_index,
             costume_names,
+            initial_layers,
         }
     }
 
@@ -468,6 +477,7 @@ impl StepFunc {
         registries: Rc<Registries>,
         flags: WasmFlags,
         costume_names: Rc<Vec<Vec<Box<str>>>>,
+        initial_layers: Box<[u32]>,
     ) -> HQResult<Self> {
         hq_assert!(
             step.try_borrow()?.used_non_inline(),
@@ -525,9 +535,17 @@ impl StepFunc {
                 target,
                 target_index,
                 costume_names,
+                initial_layers,
             )
         } else {
-            Self::new(registries, flags, target, target_index, costume_names)?
+            Self::new(
+                registries,
+                flags,
+                target,
+                target_index,
+                costume_names,
+                initial_layers,
+            )?
         };
         if let Some(ref proc_context) = step.try_borrow()?.context().proc_context
             && !step.try_borrow()?.context().warp

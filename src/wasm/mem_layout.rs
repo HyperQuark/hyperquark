@@ -131,8 +131,7 @@ pub fn init_mem(data_section: &mut DataSection, layers: &[u32]) -> HQResult<()> 
         let start = stage::BLOCK_SIZE as usize
             + i * (sprite::BLOCK_SIZE as usize)
             + (sprite::LAYER as usize);
-        let layer =
-            u16::try_from(layer).map_err(|_| make_hq_bug!("Layer number out of bounds"))?;
+        let layer = u16::try_from(layer).map_err(|_| make_hq_bug!("Layer number out of bounds"))?;
         data[start..start + 2].swap_with_slice(layer.to_le_bytes().as_mut_slice());
 
         // TODO: add more initialisations! like size, position etc.
