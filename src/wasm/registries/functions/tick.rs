@@ -155,7 +155,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     I32Sub,
                     LocalTee(LOCAL_TARGET_INDEX),
                     I32Const(0),
-                    I32GtS,
+                    I32GeS,
                     BrIf(0),
                     End,
                     End,
