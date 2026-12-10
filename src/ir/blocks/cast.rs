@@ -58,6 +58,7 @@ pub fn insert_casts(
                         | IrOpcode::data_teevariable(_)
                         | IrOpcode::data_addtolist(_)
                         | IrOpcode::data_replaceitemoflist(_)
+                        | IrOpcode::procedures_argument_write(_)
                 ) {
                     hq_bug!(
                         "attempted to insert a cast before a variable/list operation - variables \
