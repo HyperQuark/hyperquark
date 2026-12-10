@@ -89,7 +89,7 @@ pub fn wasm(
                 )?;
                 wasm![Call(func_index)]
             }
-            _ => hq_todo!("bad cast: {:?} -> float", from_base),
+            _ => hq_todo!("bad cast: {from_base:?} -> float"),
         },
         IrType::String => match from_base {
             IrType::Float => {
@@ -126,7 +126,7 @@ pub fn wasm(
                 ]
             }
             IrType::String => vec![],
-            _ => hq_todo!("bad cast: {:?} -> string", from_base),
+            _ => hq_todo!("bad cast: {from_base:?} -> string"),
         },
         IrType::Int => match from_base {
             IrType::Float => wasm![I32TruncSatF64S],
@@ -138,7 +138,7 @@ pub fn wasm(
                 wasm![Call(func_index), I32TruncSatF64S]
             }
             IrType::Int | IrType::Boolean => vec![],
-            _ => hq_todo!("unimplemented cast: {:?} -> Int", from_base),
+            _ => hq_todo!("unimplemented cast: {from_base:?} -> Int"),
         },
         IrType::Boolean => match from_base {
             IrType::Float => wasm![I32TruncSatF64S],
@@ -181,12 +181,12 @@ pub fn wasm(
             }
             IrType::Int => wasm![I32Eqz, I32Eqz],
             IrType::Boolean => vec![],
-            _ => hq_todo!("unimplemented cast: {:?} -> Int", from_base),
+            _ => hq_todo!("unimplemented cast: {from_base:?} -> Int"),
         },
         IrType::ColorARGB => match from_base {
             IrType::Float => wasm![I32TruncSatF64S],
             IrType::ColorRGB | IrType::ColorARGB | IrType::Int | IrType::Boolean => wasm![],
-            _ => hq_todo!("unimplemented cast: {:?} -> ColorARGB", from_base),
+            _ => hq_todo!("unimplemented cast: {from_base:?} -> ColorARGB"),
         },
         IrType::ColorRGB => match from_base {
             IrType::ColorRGB | IrType::ColorARGB | IrType::Int | IrType::Boolean => wasm![],
@@ -197,9 +197,9 @@ pub fn wasm(
                 )?;
                 wasm![Call(func_index)]
             }
-            _ => hq_todo!("unimplemented cast: {:?} -> ColorRGB", from_base),
+            _ => hq_todo!("unimplemented cast: {from_base:?} -> ColorRGB"),
         },
-        _ => hq_todo!("unimplemented cast: {:?} -> {:?}", from_base, target),
+        _ => hq_todo!("unimplemented cast: {from_base:?} -> {target:?}"),
     })
 }
 
@@ -285,7 +285,7 @@ pub fn output_type(inputs: Rc<[IrType]>, &Fields(to): &Fields) -> HQResult<Retur
                         (_, IrType::ColorRGB) => IrType::ColorRGB,
                         (_, IrType::ColorARGB) => IrType::ColorARGB,
                         (other_from, other_to) if other_to.contains(other_from) => other_from,
-                        _ => hq_bug!("bad cast: {} -> {}", from, to),
+                        _ => hq_bug!("bad cast: {from} -> {to}"),
                     },
                 )
             })
@@ -316,7 +316,7 @@ pub fn const_fold(
 
                     #[expect(clippy::cast_possible_truncation, reason = "this is deliberate")]
                     IrType::Int => VarVal::Int(string.parse::<f64>().unwrap_or(0.0) as i32),
-                    _ => hq_bug!("tried to cast from string to {}", to),
+                    _ => hq_bug!("tried to cast from string to {to}"),
                 },
                 VarVal::Float(float) => match best_cast_candidate(IrType::Float, to)? {
                     IrType::Boolean => VarVal::Bool(*float != 0.0),
@@ -324,21 +324,21 @@ pub fn const_fold(
                     #[expect(clippy::cast_possible_truncation, reason = "deliberate truncation")]
                     IrType::Int => VarVal::Int(*float as i32),
                     IrType::String => VarVal::String(float.to_string().into_boxed_str()),
-                    _ => hq_bug!("tried to cast from float to {}", to),
+                    _ => hq_bug!("tried to cast from float to {to}"),
                 },
                 VarVal::Int(int) => match best_cast_candidate(IrType::Int, to)? {
                     IrType::Boolean => VarVal::Bool(*int != 0),
                     IrType::Float => VarVal::Float((*int).into()),
                     IrType::Int => VarVal::Int(*int),
                     IrType::String => VarVal::String(int.to_string().into_boxed_str()),
-                    _ => hq_bug!("tried to cast from int to {}", to),
+                    _ => hq_bug!("tried to cast from int to {to}"),
                 },
                 VarVal::Bool(b) => match best_cast_candidate(IrType::Boolean, to)? {
                     IrType::Boolean => VarVal::Bool(*b),
                     IrType::Float => VarVal::Float(if *b { 1.0 } else { 0.0 }),
                     IrType::Int => VarVal::Int((*b).into()),
                     IrType::String => VarVal::String(b.to_string().into_boxed_str()),
-                    _ => hq_bug!("tried to cast from bool to {}", to),
+                    _ => hq_bug!("tried to cast from bool to {to}"),
                 },
             })]))
         }

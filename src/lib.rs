@@ -152,10 +152,12 @@ macro_rules! warn {
 #[cfg(feature = "compiler")]
 #[wasm_bindgen]
 pub fn sb3_to_wasm(proj: &str, flags: wasm::WasmFlags) -> HQResult<wasm::FinishedWasm> {
+    use core::str::FromStr;
+
     use ir::IrProject;
     use wasm::flags::Switch;
 
-    let sb3_proj = sb3::Sb3Project::try_from(proj)?;
+    let sb3_proj = sb3::Sb3Project::from_str(proj)?;
     let ir_proj = IrProject::try_from_sb3(&sb3_proj, &flags)?;
     if flags.print_ir == Switch::On {
         crate::log("ir (before optimisation):");
@@ -163,7 +165,7 @@ pub fn sb3_to_wasm(proj: &str, flags: wasm::WasmFlags) -> HQResult<wasm::Finishe
     }
     let ssa_token = optimisation::ir_optimise(&ir_proj, &flags)?;
     if flags.print_ir == Switch::On {
-        crate::log("ir (after optimisationnnn):");
+        crate::log("ir (after optimisation):");
         crate::log(format!("{ir_proj}").as_str());
     }
     crate::log("optimisation done");

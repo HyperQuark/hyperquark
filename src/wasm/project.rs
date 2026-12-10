@@ -78,6 +78,7 @@ impl WasmProject {
         &self.steps
     }
 
+    #[must_use]
     pub const fn initial_layers(&self) -> &[u32] {
         &self.initial_layers
     }

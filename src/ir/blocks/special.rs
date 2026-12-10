@@ -57,7 +57,7 @@ pub fn from_special_block(
             }
             // string
             10 => IrOpcode::hq_text(HqTextFields(value.to_string().into_boxed_str())),
-            _ => hq_bad_proj!("bad project json (block array of type ({}, f64))", ty),
+            _ => hq_bad_proj!("bad project json (block array of type ({ty}, f64))"),
         },
         // a string input should really be a colour or a string, but often numbers
         // are serialised as strings in the project.json
@@ -140,7 +140,7 @@ pub fn from_special_block(
                 }
                 IrOpcode::hq_text(HqTextFields(value.clone()))
             }
-            _ => hq_bad_proj!("bad project json (block array of type ({}, string))", ty),
+            _ => hq_bad_proj!("bad project json (block array of type ({ty}, string))"),
         },
         BlockArray::Broadcast(ty, name, id) | BlockArray::VariableOrList(ty, name, id, _, _) => {
             match ty {
@@ -188,10 +188,7 @@ pub fn from_special_block(
                         list: list.list.clone(),
                     })
                 }
-                _ => hq_bad_proj!(
-                    "bad project json (block array of type ({}, string, string))",
-                    ty
-                ),
+                _ => hq_bad_proj!("bad project json (block array of type ({ty}, string, string))"),
             }
         }
     })

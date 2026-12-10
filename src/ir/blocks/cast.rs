@@ -34,10 +34,7 @@ pub fn insert_casts(
                 .collect::<Vec<_>>()
         };
         if type_stack.len() < expected_inputs.len() {
-            hq_bug!(
-                "didn't have enough inputs on the type stack\nat block {}",
-                block
-            );
+            hq_bug!("didn't have enough inputs on the type stack\nat block {block}");
         }
         let actual_inputs: Vec<_> = type_stack
             .splice((type_stack.len() - expected_inputs.len()).., [])

@@ -84,7 +84,7 @@ pub fn wasm(
                 .chain(wasm![
                     I32Const(0),
                     I32Load16U(MemArg {
-                        offset: offset as u64,
+                        offset: u64::from(offset),
                         align: 1,
                         memory_index: 0,
                     }),
@@ -158,7 +158,7 @@ pub fn wasm(
                     I32Const(0),
                     LocalGet(target_pos_local),
                     I32Store16(MemArg {
-                        offset: offset as u64,
+                        offset: u64::from(offset),
                         align: 1,
                         memory_index: 0,
                     }),
@@ -176,7 +176,7 @@ pub fn wasm(
                     I32Mul,
                     LocalGet(current_pos_local),
                     I32Store16(MemArg {
-                        offset: generic_offset as u64,
+                        offset: u64::from(generic_offset),
                         align: 1,
                         memory_index: 0,
                     }),
