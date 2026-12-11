@@ -23,9 +23,9 @@ use crate::instructions::{
     DataListcontentsFields, DataReplaceitemoflistFields, DataSetvariabletoFields,
     DataTeevariableFields, DataVariableFields, DataVisvariableFields, EventBroadcastAndWaitFields,
     EventBroadcastFields, HqBooleanFields, HqCastFields, HqFloatFields, HqIntegerFields,
-    HqTextFields, HqYieldFields, IrOpcode, Layer, LayerChangeDirection,
-    LooksGoforwardbackwardlayersFields, LooksGotofrontbackFields, LooksSayFields, LooksThinkFields,
-    ProceduresCallNonwarpFields, ProceduresCallWarpFields, SensingAskandwaitFields, YieldMode,
+    HqTextFields, HqYieldFields, IrOpcode, Layer, LooksGotofrontbackFields, LooksSayFields,
+    LooksThinkFields, ProceduresCallNonwarpFields, ProceduresCallWarpFields,
+    SensingAskandwaitFields, YieldMode,
 };
 use crate::prelude::*;
 use crate::sb3::{
@@ -254,17 +254,18 @@ fn block_to_ir(
             let VarVal::String(forward_backward) = val else {
                 hq_bad_proj!("invalid project.json - non-string value for FORWARD_BACKWARD field")
             };
-            let direction = match forward_backward {
-                "forward" => LayerChangeDirection::Forward,
-                "backward" => LayerChangeDirection::Backward,
+            match forward_backward {
+                "forward" => vec![IrOpcode::looks_goforwardbackwardlayers],
+                "backward" => vec![
+                    IrOpcode::hq_integer(HqIntegerFields(-1)),
+                    IrOpcode::operator_multiply,
+                    IrOpcode::looks_goforwardbackwardlayers,
+                ],
                 _ => hq_bad_proj!(
                     "invalid project.json - FORWARD_BACKWARD field must be either \"forward\" or \
                      \"backward\""
                 ),
-            };
-            vec![IrOpcode::looks_goforwardbackwardlayers(
-                LooksGoforwardbackwardlayersFields { direction },
-            )]
+            }
         }
         BlockOpcode::looks_gotofrontback => {
             let (Sb3Field::Value((Some(val),)) | Sb3Field::ValueId(Some(val), _)) =

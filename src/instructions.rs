@@ -197,7 +197,6 @@ impl IrOpcode {
 mod wrap_instructions;
 
 pub use hq::r#yield::YieldMode;
-pub use looks::goforwardbackwardlayers::LayerChangeDirection;
 pub use looks::gotofrontback::Layer;
 pub use wrap_instructions::wrap_instructions;
 
