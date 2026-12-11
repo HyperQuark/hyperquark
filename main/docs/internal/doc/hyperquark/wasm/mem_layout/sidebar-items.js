@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"macro":[["size_from_type",1]],"mod":["sprite","stage"]};
+window.SIDEBAR_ITEMS = {"fn":["init_mem"],"macro":[["size_from_type",1]],"mod":["sprite","stage"]};

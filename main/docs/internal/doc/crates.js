@@ -1,2 +1,2 @@
-window.ALL_CRATES = ["hyperquark"];
-//{"start":21,"fragment_lengths":[12]}
+window.ALL_CRATES = [{"c":"hyperquark"}];
+//{"start":21,"fragment_lengths":[18]}

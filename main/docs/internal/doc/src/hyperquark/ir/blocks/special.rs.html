@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/ir/blocks/special.rs`."><title>special.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-650bd49d.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="hyperquark" data-themes="" data-resource-suffix="" data-rustdoc-version="1.99.0-nightly (84b36a78a 2026-08-06)" data-channel="nightly" data-search-js="search-cf4fc35e.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files.js"></script><script defer src="../../../../static.files/main-417ebf0a.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-d4bd101e.css"></noscript><link rel="icon" href="https://hyperquark.edgecompute.app/favicon.ico"><!-- For use with rustdoc. See https://docs.rs/rustdoc-typst-demo/latest/rustdoc_typst_demo/ -->
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/ir/blocks/special.rs`."><title>special.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="hyperquark" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (0d885462f 2026-12-07)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files.js"></script><script defer src="../../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="icon" href="https://hyperquark.edgecompute.app/favicon.ico"><!-- For use with rustdoc. See https://docs.rs/rustdoc-typst-demo/latest/rustdoc_typst_demo/ -->
 
 <style>
   .block-markup {
@@ -196,7 +196,7 @@
 <a href=#57 id=57 data-nosnippet>57</a>            }
 <a href=#58 id=58 data-nosnippet>58</a>            <span class="comment">// string
 <a href=#59 id=59 data-nosnippet>59</a>            </span><span class="number">10 </span>=&gt; IrOpcode::hq_text(HqTextFields(value.to_string().into_boxed_str())),
-<a href=#60 id=60 data-nosnippet>60</a>            <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(<span class="string">"bad project json (block array of type ({}, f64))"</span>, ty),
+<a href=#60 id=60 data-nosnippet>60</a>            <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(<span class="string">"bad project json (block array of type ({ty}, f64))"</span>),
 <a href=#61 id=61 data-nosnippet>61</a>        },
 <a href=#62 id=62 data-nosnippet>62</a>        <span class="comment">// a string input should really be a colour or a string, but often numbers
 <a href=#63 id=63 data-nosnippet>63</a>        // are serialised as strings in the project.json
@@ -245,7 +245,7 @@
 <a href=#106 id=106 data-nosnippet>106</a>            </span><span class="number">9 </span>=&gt; {
 <a href=#107 id=107 data-nosnippet>107</a>                <span class="kw">let </span>hex = (<span class="kw-2">*</span>SHORTHAND_HEX_COLOUR_REGEX).replace(value, <span class="string">"$1$1$2$2$3$3"</span>);
 <a href=#108 id=108 data-nosnippet>108</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(captures) = (<span class="kw-2">*</span>HEX_COLOUR_REGEX).captures(<span class="kw-2">&amp;</span>hex) {
-<a href=#109 id=109 data-nosnippet>109</a>                    <span class="kw">if let box </span>[r, g, b] = (<span class="number">1</span>..<span class="number">4</span>)
+<a href=#109 id=109 data-nosnippet>109</a>                    <span class="kw">if let </span><span class="macro">deref!</span>([r, g, b]) = (<span class="number">1</span>..<span class="number">4</span>)
 <a href=#110 id=110 data-nosnippet>110</a>                        .map(|i| <span class="kw-2">&amp;</span>captures[i])
 <a href=#111 id=111 data-nosnippet>111</a>                        .map(|capture| {
 <a href=#112 id=112 data-nosnippet>112</a>                            u8::from_str_radix(capture, <span class="number">16</span>)
@@ -279,7 +279,7 @@
 <a href=#140 id=140 data-nosnippet>140</a>                }
 <a href=#141 id=141 data-nosnippet>141</a>                IrOpcode::hq_text(HqTextFields(value.clone()))
 <a href=#142 id=142 data-nosnippet>142</a>            }
-<a href=#143 id=143 data-nosnippet>143</a>            <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(<span class="string">"bad project json (block array of type ({}, string))"</span>, ty),
+<a href=#143 id=143 data-nosnippet>143</a>            <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(<span class="string">"bad project json (block array of type ({ty}, string))"</span>),
 <a href=#144 id=144 data-nosnippet>144</a>        },
 <a href=#145 id=145 data-nosnippet>145</a>        BlockArray::Broadcast(ty, name, id) | BlockArray::VariableOrList(ty, name, id, <span class="kw">_</span>, <span class="kw">_</span>) =&gt; {
 <a href=#146 id=146 data-nosnippet>146</a>            <span class="kw">match </span>ty {
@@ -327,12 +327,9 @@
 <a href=#188 id=188 data-nosnippet>188</a>                        list: list.list.clone(),
 <a href=#189 id=189 data-nosnippet>189</a>                    })
 <a href=#190 id=190 data-nosnippet>190</a>                }
-<a href=#191 id=191 data-nosnippet>191</a>                <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(
-<a href=#192 id=192 data-nosnippet>192</a>                    <span class="string">"bad project json (block array of type ({}, string, string))"</span>,
-<a href=#193 id=193 data-nosnippet>193</a>                    ty
-<a href=#194 id=194 data-nosnippet>194</a>                ),
-<a href=#195 id=195 data-nosnippet>195</a>            }
-<a href=#196 id=196 data-nosnippet>196</a>        }
-<a href=#197 id=197 data-nosnippet>197</a>    })
-<a href=#198 id=198 data-nosnippet>198</a>}
+<a href=#191 id=191 data-nosnippet>191</a>                <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(<span class="string">"bad project json (block array of type ({ty}, string, string))"</span>),
+<a href=#192 id=192 data-nosnippet>192</a>            }
+<a href=#193 id=193 data-nosnippet>193</a>        }
+<a href=#194 id=194 data-nosnippet>194</a>    })
+<a href=#195 id=195 data-nosnippet>195</a>}
 </code></pre></div></section></main></body></html>

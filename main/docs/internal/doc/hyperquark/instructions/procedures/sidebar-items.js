@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["argument","call_nonwarp","call_warp"]};
+window.SIDEBAR_ITEMS = {"mod":["argument","argument_write","call_nonwarp","call_warp"]};

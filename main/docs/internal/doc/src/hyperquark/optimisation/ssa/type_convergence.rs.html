@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/optimisation/ssa/type_convergence.rs`."><title>type_convergence.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-650bd49d.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="hyperquark" data-themes="" data-resource-suffix="" data-rustdoc-version="1.99.0-nightly (84b36a78a 2026-08-06)" data-channel="nightly" data-search-js="search-cf4fc35e.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files.js"></script><script defer src="../../../../static.files/main-417ebf0a.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-d4bd101e.css"></noscript><link rel="icon" href="https://hyperquark.edgecompute.app/favicon.ico"><!-- For use with rustdoc. See https://docs.rs/rustdoc-typst-demo/latest/rustdoc_typst_demo/ -->
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/optimisation/ssa/type_convergence.rs`."><title>type_convergence.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="hyperquark" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (0d885462f 2026-12-07)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../src-files.js"></script><script defer src="../../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="icon" href="https://hyperquark.edgecompute.app/favicon.ico"><!-- For use with rustdoc. See https://docs.rs/rustdoc-typst-demo/latest/rustdoc_typst_demo/ -->
 
 <style>
   .block-markup {
@@ -264,45 +264,44 @@
 <a href=#125 id=125 data-nosnippet>125</a>                <span class="kw-2">*</span>joining_this.try_borrow_mut()<span class="question-mark">? </span>+= <span class="number">1</span>;
 <a href=#126 id=126 data-nosnippet>126</a>                <span class="macro">hq_assert!</span>(
 <a href=#127 id=127 data-nosnippet>127</a>                    !joining_edges.contains_key(<span class="kw-2">&amp;</span>in_edge.id()),
-<a href=#128 id=128 data-nosnippet>128</a>                    <span class="string">"tried to add duplicate edge {:?} to joining_edges"</span>,
-<a href=#129 id=129 data-nosnippet>129</a>                    in_edge
-<a href=#130 id=130 data-nosnippet>130</a>                );
-<a href=#131 id=131 data-nosnippet>131</a>                joining_edges.insert(in_edge.id(), Rc::clone(<span class="kw-2">&amp;</span>joining_this));
-<a href=#132 id=132 data-nosnippet>132</a>            }
-<a href=#133 id=133 data-nosnippet>133</a>            <span class="kw-2">*</span>joining_this.try_borrow()<span class="question-mark">? </span>== <span class="number">0
-<a href=#134 id=134 data-nosnippet>134</a>        </span>} <span class="kw">else </span>{
-<a href=#135 id=135 data-nosnippet>135</a>            <span class="bool-val">true
-<a href=#136 id=136 data-nosnippet>136</a>        </span>};
-<a href=#137 id=137 data-nosnippet>137</a>        <span class="kw">if </span>can_continue {
-<a href=#138 id=138 data-nosnippet>138</a>            <span class="kw">for </span>for_edge <span class="kw">in </span>inner_graph
-<a href=#139 id=139 data-nosnippet>139</a>                .edges_directed(node, EdgeOut)
-<a href=#140 id=140 data-nosnippet>140</a>                .filter(|e| e.weight() == <span class="kw-2">&amp;</span>EdgeType::Forward)
-<a href=#141 id=141 data-nosnippet>141</a>            {
-<a href=#142 id=142 data-nosnippet>142</a>                dfs_queue.push(DFSQueueItem {
-<a href=#143 id=143 data-nosnippet>143</a>                    edge: for_edge.id(),
-<a href=#144 id=144 data-nosnippet>144</a>                    type_stack: Rc::clone(<span class="kw-2">&amp;</span>new_stack),
-<a href=#145 id=145 data-nosnippet>145</a>                });
-<a href=#146 id=146 data-nosnippet>146</a>            }
-<a href=#147 id=147 data-nosnippet>147</a>        }
-<a href=#148 id=148 data-nosnippet>148</a>    }
-<a href=#149 id=149 data-nosnippet>149</a>    <span class="prelude-val">Ok</span>(())
-<a href=#150 id=150 data-nosnippet>150</a>}
-<a href=#151 id=151 data-nosnippet>151</a>
-<a href=#152 id=152 data-nosnippet>152</a><span class="kw">pub fn </span>iterate_graphs&lt;<span class="lifetime">'a</span>, I&gt;(graphs: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>I, type_convergence: VarTypeConvergence) -&gt; HQResult&lt;()&gt;
-<a href=#153 id=153 data-nosnippet>153</a><span class="kw">where
-<a href=#154 id=154 data-nosnippet>154</a>    </span>I: Iterator&lt;Item = (<span class="kw-2">&amp;</span><span class="lifetime">'a </span>VarGraph, Box&lt;str&gt;)&gt; + Clone,
-<a href=#155 id=155 data-nosnippet>155</a>{
-<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">loop </span>{
-<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw">let </span><span class="kw-2">mut </span>changed_vars: BTreeSet&lt;VarTarget&gt; = BTreeSet::new();
-<a href=#158 id=158 data-nosnippet>158</a>        <span class="kw">for </span>graph <span class="kw">in </span>graphs.clone() {
-<a href=#159 id=159 data-nosnippet>159</a>            visit_graph(graph.<span class="number">0</span>, <span class="kw-2">&amp;mut </span>changed_vars, type_convergence)<span class="question-mark">?</span>;
-<a href=#160 id=160 data-nosnippet>160</a>        }
-<a href=#161 id=161 data-nosnippet>161</a>        <span class="comment">// this must eventually converge, because the sequence of types for each variable at each
-<a href=#162 id=162 data-nosnippet>162</a>        // iteration is increasing, but the set of types is finite
-<a href=#163 id=163 data-nosnippet>163</a>        </span><span class="kw">if </span>changed_vars.is_empty() {
-<a href=#164 id=164 data-nosnippet>164</a>            <span class="kw">break</span>;
-<a href=#165 id=165 data-nosnippet>165</a>        }
-<a href=#166 id=166 data-nosnippet>166</a>    }
-<a href=#167 id=167 data-nosnippet>167</a>    <span class="prelude-val">Ok</span>(())
-<a href=#168 id=168 data-nosnippet>168</a>}
+<a href=#128 id=128 data-nosnippet>128</a>                    <span class="string">"tried to add duplicate edge {in_edge:?} to joining_edges"
+<a href=#129 id=129 data-nosnippet>129</a>                </span>);
+<a href=#130 id=130 data-nosnippet>130</a>                joining_edges.insert(in_edge.id(), Rc::clone(<span class="kw-2">&amp;</span>joining_this));
+<a href=#131 id=131 data-nosnippet>131</a>            }
+<a href=#132 id=132 data-nosnippet>132</a>            <span class="kw-2">*</span>joining_this.try_borrow()<span class="question-mark">? </span>== <span class="number">0
+<a href=#133 id=133 data-nosnippet>133</a>        </span>} <span class="kw">else </span>{
+<a href=#134 id=134 data-nosnippet>134</a>            <span class="bool-val">true
+<a href=#135 id=135 data-nosnippet>135</a>        </span>};
+<a href=#136 id=136 data-nosnippet>136</a>        <span class="kw">if </span>can_continue {
+<a href=#137 id=137 data-nosnippet>137</a>            <span class="kw">for </span>for_edge <span class="kw">in </span>inner_graph
+<a href=#138 id=138 data-nosnippet>138</a>                .edges_directed(node, EdgeOut)
+<a href=#139 id=139 data-nosnippet>139</a>                .filter(|e| e.weight() == <span class="kw-2">&amp;</span>EdgeType::Forward)
+<a href=#140 id=140 data-nosnippet>140</a>            {
+<a href=#141 id=141 data-nosnippet>141</a>                dfs_queue.push(DFSQueueItem {
+<a href=#142 id=142 data-nosnippet>142</a>                    edge: for_edge.id(),
+<a href=#143 id=143 data-nosnippet>143</a>                    type_stack: Rc::clone(<span class="kw-2">&amp;</span>new_stack),
+<a href=#144 id=144 data-nosnippet>144</a>                });
+<a href=#145 id=145 data-nosnippet>145</a>            }
+<a href=#146 id=146 data-nosnippet>146</a>        }
+<a href=#147 id=147 data-nosnippet>147</a>    }
+<a href=#148 id=148 data-nosnippet>148</a>    <span class="prelude-val">Ok</span>(())
+<a href=#149 id=149 data-nosnippet>149</a>}
+<a href=#150 id=150 data-nosnippet>150</a>
+<a href=#151 id=151 data-nosnippet>151</a><span class="kw">pub fn </span>iterate_graphs&lt;<span class="lifetime">'a</span>, I&gt;(graphs: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>I, type_convergence: VarTypeConvergence) -&gt; HQResult&lt;()&gt;
+<a href=#152 id=152 data-nosnippet>152</a><span class="kw">where
+<a href=#153 id=153 data-nosnippet>153</a>    </span>I: Iterator&lt;Item = (<span class="kw-2">&amp;</span><span class="lifetime">'a </span>VarGraph, Box&lt;str&gt;)&gt; + Clone,
+<a href=#154 id=154 data-nosnippet>154</a>{
+<a href=#155 id=155 data-nosnippet>155</a>    <span class="kw">loop </span>{
+<a href=#156 id=156 data-nosnippet>156</a>        <span class="kw">let </span><span class="kw-2">mut </span>changed_vars: BTreeSet&lt;VarTarget&gt; = BTreeSet::new();
+<a href=#157 id=157 data-nosnippet>157</a>        <span class="kw">for </span>graph <span class="kw">in </span>graphs.clone() {
+<a href=#158 id=158 data-nosnippet>158</a>            visit_graph(graph.<span class="number">0</span>, <span class="kw-2">&amp;mut </span>changed_vars, type_convergence)<span class="question-mark">?</span>;
+<a href=#159 id=159 data-nosnippet>159</a>        }
+<a href=#160 id=160 data-nosnippet>160</a>        <span class="comment">// this must eventually converge, because the sequence of types for each variable at each
+<a href=#161 id=161 data-nosnippet>161</a>        // iteration is increasing, but the set of types is finite
+<a href=#162 id=162 data-nosnippet>162</a>        </span><span class="kw">if </span>changed_vars.is_empty() {
+<a href=#163 id=163 data-nosnippet>163</a>            <span class="kw">break</span>;
+<a href=#164 id=164 data-nosnippet>164</a>        }
+<a href=#165 id=165 data-nosnippet>165</a>    }
+<a href=#166 id=166 data-nosnippet>166</a>    <span class="prelude-val">Ok</span>(())
+<a href=#167 id=167 data-nosnippet>167</a>}
 </code></pre></div></section></main></body></html>

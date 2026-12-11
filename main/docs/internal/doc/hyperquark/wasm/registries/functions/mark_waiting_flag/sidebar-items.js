@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["MarkWaitingFlag"],"type":["MarkWaitingFlagOverride"]};
+window.SIDEBAR_ITEMS = {"struct":["MarkWaitingFlag"]};
