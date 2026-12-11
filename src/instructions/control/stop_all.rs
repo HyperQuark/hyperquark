@@ -14,7 +14,7 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
         func.initial_layers(),
     )?;
     let total_threads_count = func.registries().globals().threads_count()?;
-    let num_targets = 1 + func.costume_names().len() as i32;
+    let num_targets = func.costume_names().len() as i32;
     let array_type = func
         .registries()
         .types()

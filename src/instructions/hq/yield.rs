@@ -92,6 +92,11 @@ pub fn wasm(
                 If(BlockType::Empty),
                 // Empty stack cleanup (if it happens at all) will happen in scheduler, not here.
                 #LazyGlobalGet(threads_count),
+                I32Eqz,
+                If(BlockType::Empty),
+                Return,
+                End,
+                #LazyGlobalGet(threads_count),
                 I32Const(1),
                 I32Sub,
                 #LazyGlobalSet(threads_count),
