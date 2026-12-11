@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["dummy_rec_group","register_rec_group"],"macro":[["sub_rec_group_types",1]],"struct":["Marker"],"type":["TStackArray","TStackStruct","TStepFunc"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["MapRegistry","NamedRegistry","SetRegistry"],"trait":["CompTimeRegistrand","NamedRegistrar","NamedRegistryItem","NamedRegistryItemOverride","Registry","RegistryDefault","RegistryResult","RegistryType","TryNamedRegistryItemOverride"]};

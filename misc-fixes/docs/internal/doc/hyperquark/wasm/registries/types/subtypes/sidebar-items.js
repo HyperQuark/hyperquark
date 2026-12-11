@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["ExtractValFromField","FieldTypeTester","FieldValExtractor","IsFieldType"],"trait":["ArraySubType","FuncSubTypes","HasValType","StructSubTypes"]};

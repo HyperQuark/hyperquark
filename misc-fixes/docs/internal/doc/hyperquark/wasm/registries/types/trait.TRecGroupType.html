@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="API documentation for the Rust `TRecGroupType` trait in crate `hyperquark`."><title>TRecGroupType in hyperquark::wasm::registries::types - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="hyperquark" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (0d885462f 2026-12-07)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="icon" href="https://hyperquark.edgecompute.app/favicon.ico"><!-- For use with rustdoc. See https://docs.rs/rustdoc-typst-demo/latest/rustdoc_typst_demo/ -->
+
+<style>
+  .block-markup {
+    display: flex;
+    justify-content: center;
+  }
+
+  .block-markup > svg {
+    flex: 1;
+  }
+</style>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/@myriaddreamin/typst.ts@v0.7.0-rc2/dist/esm/contrib/all-in-one-lite.bundle.js"
+  id="typst"
+></script>
+<script>
+  document.getElementById("typst").addEventListener("load", function () {
+    $typst.setCompilerInitOptions({
+      getModule: () =>
+        "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@v0.7.0-rc2/pkg/typst_ts_web_compiler_bg.wasm",
+    });
+    $typst.setRendererInitOptions({
+      getModule: () =>
+        "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer@v0.7.0-rc2/pkg/typst_ts_renderer_bg.wasm",
+    });
+    const getFontSize = (el) => {
+      return parseFloat(
+        window.getComputedStyle(el).getPropertyValue("font-size"),
+      );
+    };
+    const rootFontSize = getFontSize(document.body);
+    const getTextColor = (el) =>
+      nameToTypstRgba(window.getComputedStyle(el).getPropertyValue("color"));
+    const rootTextColor = getTextColor(document.body);
+
+    function nameToTypstRgba(name) {
+      var canvas = document.createElement("canvas");
+      var context = canvas.getContext("2d");
+      context.fillStyle = name;
+      context.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+      const aRatio = Math.min(a / 255, 1);
+      return `color.rgb(${r}, ${g}, ${b}, ${aRatio} * 100%)`;
+    }
+
+    function renderMarkup(
+      content,
+      isBlock,
+      fontSize = rootFontSize,
+      textColor = rootTextColor,
+    ) {
+      const y = isBlock ? "0.5em" : "0pt";
+      let mainContent = `#set page(height: auto, width: auto, margin: (y: ${y}, rest: 0pt)); #set text(size: ${fontSize}pt, fill: ${textColor}); #show math.equation: box;\n${content}`;
+      return $typst.svg({ mainContent }).then(
+        (svg) => svg,
+        (err) => {
+          console.error(err);
+        },
+      );
+    }
+
+    function createElem(content, isBlock) {
+      const dom_parser = new DOMParser();
+      const toInsert = isBlock
+        ? `<p class="block-markup">${content}</p>`
+        : `<span class="inline-markup">${content}</span>`;
+      const svg_document = dom_parser.parseFromString(toInsert, "text/html");
+      return svg_document.querySelector(
+        isBlock ? "p.block-markup" : "span.inline-markup",
+      );
+    }
+
+    document.querySelectorAll("p").forEach((p) => {
+      if (!(p.textContent.startsWith("$ ") && p.textContent.endsWith(" $"))) {
+        return;
+      }
+      renderMarkup(p.textContent, true).then((svg) => {
+        p.style.display = "none";
+        p.style.marginTop = "-40px";
+
+        p.parentNode.insertBefore(createElem(svg, true), p.nextSibling);
+      });
+    });
+    document
+      .querySelectorAll(
+        "p code, dd code, h2 code, h3 code, h4 code, h5 code, h6 code",
+      )
+      .forEach((p) => {
+        if (!(p.textContent.startsWith("{") && p.textContent.endsWith("}"))) {
+          return;
+        }
+        renderMarkup(
+          p.textContent.slice(1, -1),
+          false,
+          getFontSize(p),
+          getTextColor(p),
+        ).then((svg) => {
+          p.style.display = "none";
+          p.style.marginTop = "-40px";
+
+          p.parentNode.insertBefore(createElem(svg, false), p.nextSibling);
+        });
+      });
+    function skipExampleWrap(node, pre) {
+      const parent = pre.parentNode;
+      if (!parent) return;
+      if (parent.classList.contains("example-wrap")) {
+        return skipExampleWrap(node, parent);
+      }
+      parent.insertBefore(node, pre.nextSibling);
+      pre.style.display = "none";
+    }
+    document
+      .querySelectorAll('pre[class="language-typm-render"]')
+      .forEach((pre) => {
+        const code = pre.querySelector("code");
+        if (code) {
+          const content = code.textContent;
+          renderMarkup(`$ ${content} $`, true).then((svg) => {
+            skipExampleWrap(createElem(svg, true), pre);
+          });
+        }
+      });
+    document
+      .querySelectorAll('pre[class="language-typ-render"]')
+      .forEach((pre) => {
+        const code = pre.querySelector("code");
+        if (code) {
+          const content = code.textContent;
+          renderMarkup(content, true).then((svg) => {
+            skipExampleWrap(createElem(svg, true), pre);
+          });
+        }
+      });
+  });
+</script>
+
+</head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">TRecGroupType</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><a class="logo-container" href="../../../../hyperquark/index.html"><img src="https://hyperquark.edgecompute.app/logo.png" alt="logo"></a><h2><a href="../../../../hyperquark/index.html">hyperquark</a><span class="version">0.0.11</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">TRec<wbr>Group<wbr>Type</a></h2><h3><a href="#required-methods">Required Methods</a></h3><ul class="block"><li><a href="#tymethod.rec_group_ty" title="rec_group_ty">rec_group_ty</a></li></ul><h3><a href="#dyn-compatibility">Dyn Compatibility</a></h3><h3><a href="#foreign-impls">Implementations on Foreign Types</a></h3><ul class="block"><li><a href="#impl-TRecGroupType%3CVec%3CT%3E,+I%3E-for-()" title="()">()</a></li><li><a href="#impl-TRecGroupType%3CVec%3CT%3E,+I%3E-for-(Head,+Tail)" title="(Head, Tail)">(Head, Tail)</a></li></ul><h3><a href="#implementors">Implementors</a></h3></section><div id="rustdoc-modnav"><h2><a href="index.html">In hyperquark::<wbr>wasm::<wbr>registries::<wbr>types</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">hyperquark</a>::<wbr><a href="../../index.html">wasm</a>::<wbr><a href="../index.html">registries</a>::<wbr><a href="index.html">types</a></div><h1>Trait <span class="trait">TRec<wbr>Group<wbr>Type</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#35-37">Source</a> </span></div><pre class="rust item-decl"><code>pub trait TRecGroupType&lt;T, I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>&gt; {
+    // Required method
+    fn <a href="#tymethod.rec_group_ty" class="fn">rec_group_ty</a>(registering_info: <a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.reference.html">&amp;I</a>) -&gt; <a class="type" href="../../../type.HQResult.html" title="type hyperquark::HQResult">HQResult</a>&lt;T&gt;;
+}</code></pre><h2 id="required-methods" class="section-header">Required Methods<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><section id="tymethod.rec_group_ty" class="method"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#36">Source</a><h4 class="code-header">fn <a href="#tymethod.rec_group_ty" class="fn">rec_group_ty</a>(registering_info: <a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.reference.html">&amp;I</a>) -&gt; <a class="type" href="../../../type.HQResult.html" title="type hyperquark::HQResult">HQResult</a>&lt;T&gt;</h4></section></div><h2 id="dyn-compatibility" class="section-header">Dyn Compatibility<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>This trait is <b>not</b> <a href="https://doc.rust-lang.org/nightly/reference/items/traits.html#dyn-compatibility">dyn compatible</a>.</p><p><i>In older versions of Rust, dyn compatibility was called "object safety".</i></p></div><h2 id="foreign-impls" class="section-header">Implementations on Foreign Types<a href="#foreign-impls" class="anchor">§</a></h2><details class="toggle implementors-toggle"><summary><section id="impl-TRecGroupType%3CVec%3CT%3E,+I%3E-for-(Head,+Tail)" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#227-238">Source</a><a href="#impl-TRecGroupType%3CVec%3CT%3E,+I%3E-for-(Head,+Tail)" class="anchor">§</a><h3 class="code-header">impl&lt;T, I, Head, Tail&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;T&gt;, I&gt; for <a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.tuple.html">(Head, Tail)</a><div class="where">where
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,
+    Head: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;T, I&gt;,
+    Tail: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;T&gt;, I&gt;,</div></h3></section></summary><div class="impl-items"><section id="method.rec_group_ty" class="method trait-impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#233-237">Source</a><a href="#method.rec_group_ty" class="anchor">§</a><h4 class="code-header">fn <a href="#tymethod.rec_group_ty" class="fn">rec_group_ty</a>(types: <a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.reference.html">&amp;I</a>) -&gt; <a class="type" href="../../../type.HQResult.html" title="type hyperquark::HQResult">HQResult</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;T&gt;&gt;</h4></section></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TRecGroupType%3CVec%3CT%3E,+I%3E-for-()" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#221-225">Source</a><a href="#impl-TRecGroupType%3CVec%3CT%3E,+I%3E-for-()" class="anchor">§</a><h3 class="code-header">impl&lt;T, I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;T&gt;, I&gt; for <a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.unit.html">()</a></h3></section></summary><div class="impl-items"><section id="method.rec_group_ty-1" class="method trait-impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#222-224">Source</a><a href="#method.rec_group_ty-1" class="anchor">§</a><h4 class="code-header">fn <a href="#tymethod.rec_group_ty" class="fn">rec_group_ty</a>(_types: <a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.reference.html">&amp;I</a>) -&gt; <a class="type" href="../../../type.HQResult.html" title="type hyperquark::HQResult">HQResult</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;T&gt;&gt;</h4></section></div></details><h2 id="implementors" class="section-header">Implementors<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"><div class="negative-marker"></div><section id="impl-TRecGroupType%3Cu32,+Rc%3CSetRegistry%3CRegistryItem%3E%3E%3E-for-RecGroupMember%3CMarker,+TStruct%3C(TMutField%3CTNonNullable%3CTArray%3CTMutField%3CTNullable%3CTRecGroupItem%3C1%3E%3E%3E%3E%3E%3E,+(TMutField%3CTI32%3E,+()))%3E%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types.rs.html#20-35">Source</a><a href="#impl-TRecGroupType%3Cu32,+Rc%3CSetRegistry%3CRegistryItem%3E%3E%3E-for-RecGroupMember%3CMarker,+TStruct%3C(TMutField%3CTNonNullable%3CTArray%3CTMutField%3CTNullable%3CTRecGroupItem%3C1%3E%3E%3E%3E%3E%3E,+(TMutField%3CTI32%3E,+()))%3E%3E" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>, <a class="struct" href="../../../rc/struct.Rc.html" title="struct hyperquark::rc::Rc">Rc</a>&lt;<a class="struct" href="../../../registry/struct.SetRegistry.html" title="struct hyperquark::registry::SetRegistry">SetRegistry</a>&lt;<a class="enum" href="registry/enum.RegistryItem.html" title="enum hyperquark::wasm::registries::types::registry::RegistryItem">RegistryItem</a>&gt;&gt;&gt; for <a class="type" href="rec_grp/type.TStackArray.html" title="type hyperquark::wasm::registries::types::rec_grp::TStackArray">TStackArray</a></h3></section><section id="impl-TRecGroupType%3Cu32,+Rc%3CSetRegistry%3CRegistryItem%3E%3E%3E-for-RecGroupMember%3CMarker,+TStruct%3C(TMutField%3CTNonNullable%3CTRecGroupItem%3C0%3E%3E%3E,+(TConstField%3CTNullable%3CTStructRef%3E%3E,+()))%3E%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types.rs.html#20-35">Source</a><a href="#impl-TRecGroupType%3Cu32,+Rc%3CSetRegistry%3CRegistryItem%3E%3E%3E-for-RecGroupMember%3CMarker,+TStruct%3C(TMutField%3CTNonNullable%3CTRecGroupItem%3C0%3E%3E%3E,+(TConstField%3CTNullable%3CTStructRef%3E%3E,+()))%3E%3E" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>, <a class="struct" href="../../../rc/struct.Rc.html" title="struct hyperquark::rc::Rc">Rc</a>&lt;<a class="struct" href="../../../registry/struct.SetRegistry.html" title="struct hyperquark::registry::SetRegistry">SetRegistry</a>&lt;<a class="enum" href="registry/enum.RegistryItem.html" title="enum hyperquark::wasm::registries::types::registry::RegistryItem">RegistryItem</a>&gt;&gt;&gt; for <a class="type" href="rec_grp/type.TStackStruct.html" title="type hyperquark::wasm::registries::types::rec_grp::TStackStruct">TStackStruct</a></h3></section><section id="impl-TRecGroupType%3Cu32,+Rc%3CSetRegistry%3CRegistryItem%3E%3E%3E-for-RecGroupMember%3CMarker,+TFunc%3C(TNonNullable%3CTRecGroupItem%3C2%3E%3E,+(TNullable%3CTStructRef%3E,+())),+()%3E%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types.rs.html#20-35">Source</a><a href="#impl-TRecGroupType%3Cu32,+Rc%3CSetRegistry%3CRegistryItem%3E%3E%3E-for-RecGroupMember%3CMarker,+TFunc%3C(TNonNullable%3CTRecGroupItem%3C2%3E%3E,+(TNullable%3CTStructRef%3E,+())),+()%3E%3E" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>, <a class="struct" href="../../../rc/struct.Rc.html" title="struct hyperquark::rc::Rc">Rc</a>&lt;<a class="struct" href="../../../registry/struct.SetRegistry.html" title="struct hyperquark::registry::SetRegistry">SetRegistry</a>&lt;<a class="enum" href="registry/enum.RegistryItem.html" title="enum hyperquark::wasm::registries::types::registry::RegistryItem">RegistryItem</a>&gt;&gt;&gt; for <a class="type" href="rec_grp/type.TStepFunc.html" title="type hyperquark::wasm::registries::types::rec_grp::TStepFunc">TStepFunc</a></h3></section><section id="impl-TRecGroupType%3CCompoundType,+I%3E-for-TArray%3CField%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#254-266">Source</a><a href="#impl-TRecGroupType%3CCompoundType,+I%3E-for-TArray%3CField%3E" class="anchor">§</a><h3 class="code-header">impl&lt;Field, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="registry/enum.CompoundType.html" title="enum hyperquark::wasm::registries::types::registry::CompoundType">CompoundType</a>, I&gt; for <a class="struct" href="struct.TArray.html" title="struct hyperquark::wasm::registries::types::TArray">TArray</a>&lt;Field&gt;<div class="where">where
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,
+    Field: <a class="trait" href="trait.TFieldType.html" title="trait hyperquark::wasm::registries::types::TFieldType">TFieldType</a>,
+    Field::<a class="associatedtype" href="trait.TFieldType.html#associatedtype.ValType" title="type hyperquark::wasm::registries::types::TFieldType::ValType">ValType</a>: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="../../../instructions/prelude/enum.ValType.html" title="enum hyperquark::instructions::prelude::ValType">ValType</a>, I&gt;,</div></h3></section><section id="impl-TRecGroupType%3CCompoundType,+I%3E-for-TStruct%3CFields%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#242-250">Source</a><a href="#impl-TRecGroupType%3CCompoundType,+I%3E-for-TStruct%3CFields%3E" class="anchor">§</a><h3 class="code-header">impl&lt;Fields, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="registry/enum.CompoundType.html" title="enum hyperquark::wasm::registries::types::registry::CompoundType">CompoundType</a>, I&gt; for <a class="struct" href="struct.TStruct.html" title="struct hyperquark::wasm::registries::types::TStruct">TStruct</a>&lt;Fields&gt;<div class="where">where
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,
+    Fields: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;FieldType&gt;, I&gt;,</div></h3></section><section id="impl-TRecGroupType%3CCompoundType,+I%3E-for-TStructRef" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#108-124">Source</a><a href="#impl-TRecGroupType%3CCompoundType,+I%3E-for-TStructRef" class="anchor">§</a><h3 class="code-header">impl&lt;I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="registry/enum.CompoundType.html" title="enum hyperquark::wasm::registries::types::registry::CompoundType">CompoundType</a>, I&gt; for <a class="struct" href="struct.TStructRef.html" title="struct hyperquark::wasm::registries::types::TStructRef">TStructRef</a></h3></section><section id="impl-TRecGroupType%3CHeapType,+I%3E-for-TStructRef" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#126-133">Source</a><a href="#impl-TRecGroupType%3CHeapType,+I%3E-for-TStructRef" class="anchor">§</a><h3 class="code-header">impl&lt;I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;HeapType, I&gt; for <a class="struct" href="struct.TStructRef.html" title="struct hyperquark::wasm::registries::types::TStructRef">TStructRef</a></h3></section><section id="impl-TRecGroupType%3CValType,+I%3E-for-TI32" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#182-186">Source</a><a href="#impl-TRecGroupType%3CValType,+I%3E-for-TI32" class="anchor">§</a><h3 class="code-header">impl&lt;I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="../../../instructions/prelude/enum.ValType.html" title="enum hyperquark::instructions::prelude::ValType">ValType</a>, I&gt; for <a class="struct" href="struct.TI32.html" title="struct hyperquark::wasm::registries::types::TI32">TI32</a></h3></section><section id="impl-TRecGroupType%3CCompoundType,+RecGroupRegistry%3E-for-RecGroupMember%3CMarker,+T%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/rec_group.rs.html#58-65">Source</a><a href="#impl-TRecGroupType%3CCompoundType,+RecGroupRegistry%3E-for-RecGroupMember%3CMarker,+T%3E" class="anchor">§</a><h3 class="code-header">impl&lt;Marker, T&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="registry/enum.CompoundType.html" title="enum hyperquark::wasm::registries::types::registry::CompoundType">CompoundType</a>, <a class="struct" href="struct.RecGroupRegistry.html" title="struct hyperquark::wasm::registries::types::RecGroupRegistry">RecGroupRegistry</a>&gt; for <a class="struct" href="struct.RecGroupMember.html" title="struct hyperquark::wasm::registries::types::RecGroupMember">RecGroupMember</a>&lt;Marker, T&gt;<div class="where">where
+    T: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="registry/enum.CompoundType.html" title="enum hyperquark::wasm::registries::types::registry::CompoundType">CompoundType</a>, <a class="struct" href="struct.RecGroupRegistry.html" title="struct hyperquark::wasm::registries::types::RecGroupRegistry">RecGroupRegistry</a>&gt;,</div></h3></section><section id="impl-TRecGroupType%3CCompoundType,+I%3E-for-TFunc%3CParams,+Result%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#270-282">Source</a><a href="#impl-TRecGroupType%3CCompoundType,+I%3E-for-TFunc%3CParams,+Result%3E" class="anchor">§</a><h3 class="code-header">impl&lt;Params, Result, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="registry/enum.CompoundType.html" title="enum hyperquark::wasm::registries::types::registry::CompoundType">CompoundType</a>, I&gt; for <a class="struct" href="struct.TFunc.html" title="struct hyperquark::wasm::registries::types::TFunc">TFunc</a>&lt;Params, Result&gt;<div class="where">where
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,
+    Params: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;<a class="enum" href="../../../instructions/prelude/enum.ValType.html" title="enum hyperquark::instructions::prelude::ValType">ValType</a>&gt;, I&gt;,
+    Result: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="struct" href="../../../prelude/struct.Vec.html" title="struct hyperquark::prelude::Vec">Vec</a>&lt;<a class="enum" href="../../../instructions/prelude/enum.ValType.html" title="enum hyperquark::instructions::prelude::ValType">ValType</a>&gt;, I&gt;,</div></h3></section><section id="impl-TRecGroupType%3CFieldType,+I%3E-for-T" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#194-206">Source</a><a href="#impl-TRecGroupType%3CFieldType,+I%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;FieldType, I&gt; for T<div class="where">where
+    T: <a class="trait" href="trait.TFieldType.html" title="trait hyperquark::wasm::registries::types::TFieldType">TFieldType</a>,
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,
+    T::<a class="associatedtype" href="trait.TFieldType.html#associatedtype.ValType" title="type hyperquark::wasm::registries::types::TFieldType::ValType">ValType</a>: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="../../../instructions/prelude/enum.ValType.html" title="enum hyperquark::instructions::prelude::ValType">ValType</a>, I&gt;,</div></h3></section><section id="impl-TRecGroupType%3CHeapType,+I%3E-for-T" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#49-57">Source</a><a href="#impl-TRecGroupType%3CHeapType,+I%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;HeapType, I&gt; for T<div class="where">where
+    T: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>, I&gt;,
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,</div></h3></section><section id="impl-TRecGroupType%3CRefType,+I%3E-for-T" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#140-152">Source</a><a href="#impl-TRecGroupType%3CRefType,+I%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="struct" href="../../../instructions/prelude/struct.RefType.html" title="struct hyperquark::instructions::prelude::RefType">RefType</a>, I&gt; for T<div class="where">where
+    T: <a class="trait" href="trait.TRefType.html" title="trait hyperquark::wasm::registries::types::TRefType">TRefType</a>,
+    T::<a class="associatedtype" href="trait.TRefType.html#associatedtype.HeapType" title="type hyperquark::wasm::registries::types::TRefType::HeapType">HeapType</a>: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;HeapType, I&gt;,
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,</div></h3></section><section id="impl-TRecGroupType%3CValType,+I%3E-for-T" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#167-178">Source</a><a href="#impl-TRecGroupType%3CValType,+I%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="../../../instructions/prelude/enum.ValType.html" title="enum hyperquark::instructions::prelude::ValType">ValType</a>, I&gt; for T<div class="where">where
+    T: <a class="trait" href="trait.TRefType.html" title="trait hyperquark::wasm::registries::types::TRefType">TRefType</a>,
+    T::<a class="associatedtype" href="trait.TRefType.html#associatedtype.HeapType" title="type hyperquark::wasm::registries::types::TRefType::HeapType">HeapType</a>: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;HeapType, I&gt;,
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,</div></h3></section><section id="impl-TRecGroupType%3Cu32,+I%3E-for-T" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/registration.rs.html#39-47">Source</a><a href="#impl-TRecGroupType%3Cu32,+I%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, I&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>, I&gt; for T<div class="where">where
+    T: <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;<a class="enum" href="registry/enum.CompoundType.html" title="enum hyperquark::wasm::registries::types::registry::CompoundType">CompoundType</a>, I&gt;,
+    I: <a class="trait" href="trait.TypeRegistryLike.html" title="trait hyperquark::wasm::registries::types::TypeRegistryLike">TypeRegistryLike</a>,</div></h3></section><section id="impl-TRecGroupType%3CHeapType,+RecGroupRegistry%3E-for-TRecGroupItem%3CI%3E" class="impl"><a class="src rightside" href="../../../../src/hyperquark/wasm/registries/types/rec_group.rs.html#91-95">Source</a><a href="#impl-TRecGroupType%3CHeapType,+RecGroupRegistry%3E-for-TRecGroupItem%3CI%3E" class="anchor">§</a><h3 class="code-header">impl&lt;const I: <a class="primitive" href="https://doc.rust-lang.org/nightly/std/primitive.u32.html">u32</a>&gt; <a class="trait" href="trait.TRecGroupType.html" title="trait hyperquark::wasm::registries::types::TRecGroupType">TRecGroupType</a>&lt;HeapType, <a class="struct" href="struct.RecGroupRegistry.html" title="struct hyperquark::wasm::registries::types::RecGroupRegistry">RecGroupRegistry</a>&gt; for <a class="struct" href="struct.TRecGroupItem.html" title="struct hyperquark::wasm::registries::types::TRecGroupItem">TRecGroupItem</a>&lt;I&gt;</h3></section></div><script src="../../../../trait.impl/hyperquark/wasm/registries/types/registration/trait.TRecGroupType.js" data-ignore-extern-crates="std" async></script></section></div></main></body></html>

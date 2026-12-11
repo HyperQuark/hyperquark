@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["TArray","TConstField","TFunc","TI32","TMutField","TNonNullable","TNullable","TStruct","TStructRef"],"trait":["RegTypeList","TDefaultable","TFieldType","TRecGroupType","TRefType","TType","TypeRegistryLike"]};
