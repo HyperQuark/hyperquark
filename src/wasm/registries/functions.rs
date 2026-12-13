@@ -138,8 +138,8 @@ impl StaticFunctionRegistry {
 
 pub mod static_functions {
     pub use super::dyn_array::{
-        DynArrayClear, DynArrayFuncOverride, DynArrayGet, DynArrayLen, DynArrayNew, DynArrayPop,
-        DynArrayPush,
+        DynArrayClear, DynArrayCopy, DynArrayFuncOverride, DynArrayGet, DynArrayLen, DynArrayNew,
+        DynArrayPop, DynArrayPush, DynArraySet,
     };
     pub use super::mark_waiting_flag::MarkWaitingFlag;
     pub use super::pen_colour::{UpdatePenColorFromHSV, UpdatePenColorFromRGB};

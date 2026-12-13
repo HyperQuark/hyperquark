@@ -1,7 +1,10 @@
 use wasm_encoder::{BlockType, MemArg};
 
 use super::super::prelude::*;
-use crate::wasm::registries::types::{TTargetThreadArray, TTargetThreadsStruct};
+use crate::wasm::registries::functions::static_functions::{
+    DynArrayCopy, DynArrayGet, DynArraySet,
+};
+use crate::wasm::registries::types::{TNullable, TTargetThreadsStruct};
 use crate::wasm::{StepTarget, mem_layout};
 
 #[derive(Copy, Clone, Debug)]
@@ -44,16 +47,23 @@ pub fn wasm(
             )?;
             let generic_offset = mem_layout::stage::BLOCK_SIZE + mem_layout::sprite::LAYER;
             let offset = generic_offset + index * mem_layout::sprite::BLOCK_SIZE;
-            let threadss_global = func.registries().globals().threadss(
-                func.registries().types(),
-                func.costume_names().len() as u32,
-                func.initial_layers(),
-            )?;
-
-            let threadss_array_type = func
+            let threadss_global = func
                 .registries()
-                .types()
-                .register_comp::<TTargetThreadArray, _>()?;
+                .globals()
+                .threadss(func.registries().types(), func.costume_names().len() as u32)?;
+
+            let dyn_array_copy = func
+                .registries()
+                .static_functions()
+                .register::<DynArrayCopy<TNullable<TTargetThreadsStruct>>, _>()?;
+            let dyn_array_get = func
+                .registries()
+                .static_functions()
+                .register::<DynArrayGet<TNullable<TTargetThreadsStruct>>, _>()?;
+            let dyn_array_set = func
+                .registries()
+                .static_functions()
+                .register::<DynArraySet<TNullable<TTargetThreadsStruct>>, _>()?;
             let target_threads_struct_type = func
                 .registries()
                 .types()
@@ -93,7 +103,8 @@ pub fn wasm(
             .chain(wasm![
                 #LazyGlobalGet(threadss_global),
                 LocalGet(current_pos_local),
-                ArrayGet(threadss_array_type),
+                #StaticFunctionCall(dyn_array_get),
+                RefAsNonNull,
                 LocalSet(temp_threads_struct_local),
                 LocalGet(current_pos_local),
                 LocalGet(target_pos_local),
@@ -104,7 +115,6 @@ pub fn wasm(
             .chain(match layer {
                 Layer::Front => wasm![
                     LocalGet(current_pos_local),
-                    #LazyGlobalGet(threadss_global),
                     LocalGet(current_pos_local),
                     I32Const(1),
                     I32Add,
@@ -116,7 +126,6 @@ pub fn wasm(
                     LocalGet(target_pos_local),
                     I32Const(1),
                     I32Add,
-                    #LazyGlobalGet(threadss_global),
                     LocalGet(target_pos_local),
                     LocalGet(current_pos_local),
                     I32Const(1),
@@ -124,15 +133,12 @@ pub fn wasm(
                 ],
             })
             .chain(wasm![
-                ArrayCopy {
-                    array_type_index_dst: threadss_array_type,
-                    array_type_index_src: threadss_array_type
-                },
+                #StaticFunctionCall(dyn_array_copy),
                 End,
                 #LazyGlobalGet(threadss_global),
                 LocalGet(target_pos_local),
                 LocalGet(temp_threads_struct_local),
-                ArraySet(threadss_array_type),
+                #StaticFunctionCall(dyn_array_set),
                 I32Const(0),
                 LocalGet(target_pos_local),
                 I32Store16(MemArg {
@@ -143,7 +149,8 @@ pub fn wasm(
                 Loop(BlockType::Empty),
                 #LazyGlobalGet(threadss_global),
                 LocalGet(current_pos_local),
-                ArrayGet(threadss_array_type),
+                #StaticFunctionCall(dyn_array_get),
+                RefAsNonNull,
                 StructGet {
                     struct_type_index: target_threads_struct_type,
                     field_index: 0,

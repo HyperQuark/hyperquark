@@ -7,8 +7,8 @@ use crate::wasm::registries::StaticFunctionRegistry;
 use crate::wasm::registries::functions::StaticFunctionRegistrar;
 use crate::wasm::registries::functions::dyn_array::{DynArrayGet, DynArrayLen};
 use crate::wasm::registries::types::{
-    TNonNullable, TNullable, TStackArray, TStackStruct, TStepFunc, TTargetThreadArray,
-    TTargetThreadsStruct, TThreadArray, TType,
+    TNonNullable, TNullable, TStackArray, TStackStruct, TStepFunc, TTargetThreadsStruct,
+    TThreadArray, TType,
 };
 
 pub struct Tick;
@@ -21,6 +21,10 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                 StaticFunctionRegistry::registration::<DynArrayGet<TNullable<TStackArray>>>(),
                 StaticFunctionRegistry::registration::<DynArrayLen<TNullable<TStackStruct>>>(),
                 StaticFunctionRegistry::registration::<DynArrayGet<TNullable<TStackStruct>>>(),
+                StaticFunctionRegistry::registration::<DynArrayLen<TNullable<TTargetThreadsStruct>>>(
+                ),
+                StaticFunctionRegistry::registration::<DynArrayGet<TNullable<TTargetThreadsStruct>>>(
+                ),
             ]
         },
         maybe_populate: |proj, static_functions| {
@@ -36,7 +40,6 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
 
             let stack_struct_type = types.register_comp::<TStackStruct, _>()?;
             let target_thread_struct_type = types.register_comp::<TTargetThreadsStruct, _>()?;
-            let target_threads_array_type = types.register_comp::<TTargetThreadArray, _>()?;
             let step_func_ty = types.register_comp::<TStepFunc, _>()?;
 
             // this is fine to use here because strings are finished before static funcs,
@@ -55,7 +58,16 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                 export: Some("tick".into()),
                 instructions: Box::from(wasm_const![
                     GlobalGet(threadss_global),
-                    ArrayLen,
+                    Call(
+                        imported_func_count
+                            + static_functions
+                                .get_index_of(&StaticFunctionRegistrar::name::<
+                                    DynArrayLen<TNullable<TTargetThreadsStruct>>,
+                                >())
+                                .ok_or_else(|| make_hq_bug!(
+                                    "static function dependency not registered"
+                                ))? as u32
+                    ),
                     I32Const(1),
                     I32Sub,
                     LocalSet(LOCAL_TARGET_INDEX),
@@ -63,7 +75,17 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     Block(WasmBlockType::Empty),
                     GlobalGet(threadss_global),
                     LocalGet(LOCAL_TARGET_INDEX),
-                    ArrayGet(target_threads_array_type),
+                    Call(
+                        imported_func_count
+                            + static_functions
+                                .get_index_of(&StaticFunctionRegistrar::name::<
+                                    DynArrayGet<TNullable<TTargetThreadsStruct>>,
+                                >())
+                                .ok_or_else(|| make_hq_bug!(
+                                    "static function dependency not registered"
+                                ))? as u32
+                    ),
+                    RefAsNonNull,
                     StructGet {
                         struct_type_index: target_thread_struct_type,
                         field_index: 1,

@@ -1,28 +1,25 @@
 use super::super::prelude::*;
 use crate::instructions_test;
-use crate::wasm::registries::functions::static_functions::DynArrayClear;
-use crate::wasm::registries::types::{
-    TNullable, TStackArray, TTargetThreadArray, TTargetThreadsStruct, TType,
-};
+use crate::wasm::registries::functions::static_functions::{DynArrayClear, DynArrayGet};
+use crate::wasm::registries::types::{TNullable, TStackArray, TTargetThreadsStruct, TType};
 
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
     let local_target_counter = func.local(ValType::I32)?;
     func.free_local(local_target_counter)?;
-    let threadss_global = func.registries().globals().threadss(
-        func.registries().types(),
-        func.costume_names().len() as u32,
-        func.initial_layers(),
-    )?;
+    let threadss_global = func
+        .registries()
+        .globals()
+        .threadss(func.registries().types(), func.costume_names().len() as u32)?;
     let total_threads_count = func.registries().globals().threads_count()?;
     let num_targets = func.costume_names().len() as i32;
-    let array_type = func
-        .registries()
-        .types()
-        .register_comp::<TTargetThreadArray, _>()?;
     let dyn_array_clear = func
         .registries()
         .static_functions()
         .register::<DynArrayClear<TNullable<TStackArray>>, _>()?;
+    let dyn_array_get = func
+        .registries()
+        .static_functions()
+        .register::<DynArrayGet<TNullable<TTargetThreadsStruct>>, _>()?;
 
     Ok(wasm![
         I32Const(0),
@@ -32,7 +29,8 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
         Loop(wasm_encoder::BlockType::Empty),
         #LazyGlobalGet(threadss_global),
         LocalGet(local_target_counter),
-        ArrayGet(array_type),
+        #StaticFunctionCall(dyn_array_get),
+        RefAsNonNull,
         StructGet {
             struct_type_index: TTargetThreadsStruct::ty(func.registries().types())?,
             field_index: 1,

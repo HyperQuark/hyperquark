@@ -132,7 +132,6 @@ impl<T: TType<ValType> + TDefaultable> NamedRegistryItem<MaybeStaticFunction> fo
     };
 }
 
-#[expect(unused, reason = "not needed yet")]
 /// Sets an element of a dynamic (resizeable) array
 ///
 /// Takes 3 parameters:
@@ -158,7 +157,7 @@ impl<T: TType<ValType> + TDefaultable> NamedRegistryItem<MaybeStaticFunction> fo
                     },
                     LocalGet(1),
                     LocalGet(2),
-                    ArrayGet(array_type),
+                    ArraySet(array_type),
                     End,
                 ] as &[_]),
                 params: Box::from([
@@ -166,7 +165,58 @@ impl<T: TType<ValType> + TDefaultable> NamedRegistryItem<MaybeStaticFunction> fo
                     ValType::I32,
                     T::ty(&types)?,
                 ]),
-                returns: Box::from([T::ty(&types)?]),
+                returns: Box::from([]),
+                locals: Box::from([]),
+            }))
+        },
+    };
+}
+
+/// Copies a range of elements within a dynamic array without changing its length.
+///
+/// Takes 4 parameters:
+/// - ref `dynamic_array`<t>
+/// - i32 - destination index
+/// - i32 - source index
+/// - i32 - number of elements to copy
+pub struct DynArrayCopy<T>(PhantomData<T>);
+impl<T: TType<ValType> + TDefaultable> NamedRegistryItem<MaybeStaticFunction> for DynArrayCopy<T> {
+    const VALUE: MaybeStaticFunction = MaybeStaticFunction {
+        static_function: None,
+        register_deps: || vec![],
+        maybe_populate: |proj, _| {
+            let types = Rc::clone(proj.registries().types());
+            let struct_type = types.register_comp::<TDynArray<T>, u32>()?;
+            let array_type = types.register_comp::<TDynArrayField<T>, u32>()?;
+            Ok(Some(StaticFunction {
+                export: None,
+                instructions: Box::from(wasm_const![
+                    LocalGet(0),
+                    StructGet {
+                        struct_type_index: struct_type,
+                        field_index: 0,
+                    },
+                    LocalGet(1),
+                    LocalGet(0),
+                    StructGet {
+                        struct_type_index: struct_type,
+                        field_index: 0,
+                    },
+                    LocalGet(2),
+                    LocalGet(3),
+                    ArrayCopy {
+                        array_type_index_dst: array_type,
+                        array_type_index_src: array_type,
+                    },
+                    End,
+                ] as &[_]),
+                params: Box::from([
+                    <TNonNullable<TDynArray<T>>>::ty(&types)?,
+                    ValType::I32,
+                    ValType::I32,
+                    ValType::I32,
+                ]),
+                returns: Box::from([]),
                 locals: Box::from([]),
             }))
         },
