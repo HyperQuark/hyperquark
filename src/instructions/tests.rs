@@ -325,7 +325,9 @@ mod test_util {
 
         proj.steps().borrow_mut().push(step_func);
 
-        let wasm_bytes = proj.finish().unwrap().wasm_bytes;
+        let wasm_bytes = proj.finish()?.wasm_bytes;
+
+        std::fs::write("wasm.wasm", &wasm_bytes).unwrap();
 
         println!("{}", wasmprinter::print_bytes(wasm_bytes.clone()).unwrap());
 
