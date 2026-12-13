@@ -464,94 +464,96 @@
 <a href=#325 id=325 data-nosnippet>325</a>
 <a href=#326 id=326 data-nosnippet>326</a>        proj.steps().borrow_mut().push(step_func);
 <a href=#327 id=327 data-nosnippet>327</a>
-<a href=#328 id=328 data-nosnippet>328</a>        <span class="kw">let </span>wasm_bytes = proj.finish().unwrap().wasm_bytes;
+<a href=#328 id=328 data-nosnippet>328</a>        <span class="kw">let </span>wasm_bytes = proj.finish()<span class="question-mark">?</span>.wasm_bytes;
 <a href=#329 id=329 data-nosnippet>329</a>
-<a href=#330 id=330 data-nosnippet>330</a>        <span class="macro">println!</span>(<span class="string">"{}"</span>, wasmprinter::print_bytes(wasm_bytes.clone()).unwrap());
+<a href=#330 id=330 data-nosnippet>330</a>        std::fs::write(<span class="string">"wasm.wasm"</span>, <span class="kw-2">&amp;</span>wasm_bytes).unwrap();
 <a href=#331 id=331 data-nosnippet>331</a>
-<a href=#332 id=332 data-nosnippet>332</a>        wasmparser::validate(<span class="kw-2">&amp;</span>wasm_bytes).map_err(|err| {
-<a href=#333 id=333 data-nosnippet>333</a>            <span class="macro">make_hq_bug!</span>(
-<a href=#334 id=334 data-nosnippet>334</a>                <span class="string">"invalid wasm module with types {:?}. Original error message: {}. At offset {}"</span>,
-<a href=#335 id=335 data-nosnippet>335</a>                types,
-<a href=#336 id=336 data-nosnippet>336</a>                err.message(),
-<a href=#337 id=337 data-nosnippet>337</a>                err.offset()
-<a href=#338 id=338 data-nosnippet>338</a>            )
-<a href=#339 id=339 data-nosnippet>339</a>        })<span class="question-mark">?</span>;
-<a href=#340 id=340 data-nosnippet>340</a>
-<a href=#341 id=341 data-nosnippet>341</a>        <span class="prelude-val">Ok</span>(())
-<a href=#342 id=342 data-nosnippet>342</a>    }
-<a href=#343 id=343 data-nosnippet>343</a>
-<a href=#344 id=344 data-nosnippet>344</a>    <span class="kw">pub fn </span>wasm_output_type_matches_wrapped_expected_output_type&lt;OT, W&gt;(
-<a href=#345 id=345 data-nosnippet>345</a>        proj: WasmProject,
-<a href=#346 id=346 data-nosnippet>346</a>        types: <span class="kw-2">&amp;</span>[IrType],
-<a href=#347 id=347 data-nosnippet>347</a>        output_type: OT,
-<a href=#348 id=348 data-nosnippet>348</a>        wasm: W,
-<a href=#349 id=349 data-nosnippet>349</a>        flags: WasmFlags,
-<a href=#350 id=350 data-nosnippet>350</a>        opcode: IrOpcode,
-<a href=#351 id=351 data-nosnippet>351</a>    ) -&gt; HQResult&lt;()&gt;
-<a href=#352 id=352 data-nosnippet>352</a>    <span class="kw">where
-<a href=#353 id=353 data-nosnippet>353</a>        </span>OT: FnOnce() -&gt; HQResult&lt;ReturnType&gt;,
-<a href=#354 id=354 data-nosnippet>354</a>        W: FnOnce(<span class="kw-2">&amp;</span>StepFunc, <span class="kw-2">&amp;</span>[IrType], Vec&lt;IrOpcode&gt;) -&gt; HQResult&lt;Vec&lt;InternalInstruction&gt;&gt;,
-<a href=#355 id=355 data-nosnippet>355</a>    {
-<a href=#356 id=356 data-nosnippet>356</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(output_type) = output_type() <span class="kw">else </span>{
-<a href=#357 id=357 data-nosnippet>357</a>            <span class="macro">println!</span>(<span class="string">"skipping failed output_type"</span>);
-<a href=#358 id=358 data-nosnippet>358</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#359 id=359 data-nosnippet>359</a>        };
-<a href=#360 id=360 data-nosnippet>360</a>        <span class="macro">println!</span>(<span class="string">"{output_type:?}"</span>);
-<a href=#361 id=361 data-nosnippet>361</a>        <span class="kw">let </span>registries = proj.registries();
-<a href=#362 id=362 data-nosnippet>362</a>        <span class="kw">let </span>params = types
-<a href=#363 id=363 data-nosnippet>363</a>            .iter()
-<a href=#364 id=364 data-nosnippet>364</a>            .copied()
-<a href=#365 id=365 data-nosnippet>365</a>            .map(WasmProject::ir_type_to_wasm)
-<a href=#366 id=366 data-nosnippet>366</a>            .chain([
-<a href=#367 id=367 data-nosnippet>367</a>                &lt;TNonNullable&lt;TStackArray&gt;&gt;::ty(registries.types())<span class="question-mark">?</span>,
-<a href=#368 id=368 data-nosnippet>368</a>                TypeRegistry::STRUCT_REF,
-<a href=#369 id=369 data-nosnippet>369</a>            ])
-<a href=#370 id=370 data-nosnippet>370</a>            .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
-<a href=#371 id=371 data-nosnippet>371</a>        <span class="kw">let </span>result = <span class="macro">vec!</span>[];
-<a href=#372 id=372 data-nosnippet>372</a>        <span class="kw">let </span>step_func = StepFunc::new_with_types(
-<a href=#373 id=373 data-nosnippet>373</a>            params.into(),
-<a href=#374 id=374 data-nosnippet>374</a>            result.into(),
-<a href=#375 id=375 data-nosnippet>375</a>            Rc::clone(<span class="kw-2">&amp;</span>registries),
-<a href=#376 id=376 data-nosnippet>376</a>            flags,
-<a href=#377 id=377 data-nosnippet>377</a>            StepTarget::Sprite(<span class="number">0</span>),
-<a href=#378 id=378 data-nosnippet>378</a>            <span class="number">0</span>,
-<a href=#379 id=379 data-nosnippet>379</a>            Rc::clone(proj.costume_names()),
-<a href=#380 id=380 data-nosnippet>380</a>            Box::new([<span class="number">0</span>]),
-<a href=#381 id=381 data-nosnippet>381</a>        );
-<a href=#382 id=382 data-nosnippet>382</a>        <span class="kw">let </span>drops = <span class="kw">match </span>output_type {
-<a href=#383 id=383 data-nosnippet>383</a>            ReturnType::Singleton(<span class="kw">_</span>) =&gt; <span class="number">1</span>,
-<a href=#384 id=384 data-nosnippet>384</a>            ReturnType::MultiValue(outs) =&gt; outs.len(),
-<a href=#385 id=385 data-nosnippet>385</a>            ReturnType::None =&gt; <span class="number">0</span>,
-<a href=#386 id=386 data-nosnippet>386</a>        };
-<a href=#387 id=387 data-nosnippet>387</a>        <span class="kw">let </span>test_opcodes = core::iter::once(opcode)
-<a href=#388 id=388 data-nosnippet>388</a>            .chain(core::iter::repeat_n(IrOpcode::hq_drop, drops))
-<a href=#389 id=389 data-nosnippet>389</a>            .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
-<a href=#390 id=390 data-nosnippet>390</a>        <span class="kw">let </span>wasm = wasm(<span class="kw-2">&amp;</span>step_func, types, test_opcodes)<span class="question-mark">?</span>;
-<a href=#391 id=391 data-nosnippet>391</a>        <span class="comment">// println!("{wasm:?}");
-<a href=#392 id=392 data-nosnippet>392</a>        </span><span class="kw">for </span>(i, <span class="kw">_</span>) <span class="kw">in </span>types.iter().enumerate() {
-<a href=#393 id=393 data-nosnippet>393</a>            step_func.add_instructions([InternalInstruction::Immediate(
-<a href=#394 id=394 data-nosnippet>394</a>                wasm_encoder::Instruction::LocalGet(i.try_into().unwrap()),
-<a href=#395 id=395 data-nosnippet>395</a>            )])<span class="question-mark">?</span>;
-<a href=#396 id=396 data-nosnippet>396</a>        }
-<a href=#397 id=397 data-nosnippet>397</a>        step_func.add_instructions(wasm)<span class="question-mark">?</span>;
-<a href=#398 id=398 data-nosnippet>398</a>
-<a href=#399 id=399 data-nosnippet>399</a>        <span class="comment">// println!("{:?}", step_func.instructions().borrow());
+<a href=#332 id=332 data-nosnippet>332</a>        <span class="macro">println!</span>(<span class="string">"{}"</span>, wasmprinter::print_bytes(wasm_bytes.clone()).unwrap());
+<a href=#333 id=333 data-nosnippet>333</a>
+<a href=#334 id=334 data-nosnippet>334</a>        wasmparser::validate(<span class="kw-2">&amp;</span>wasm_bytes).map_err(|err| {
+<a href=#335 id=335 data-nosnippet>335</a>            <span class="macro">make_hq_bug!</span>(
+<a href=#336 id=336 data-nosnippet>336</a>                <span class="string">"invalid wasm module with types {:?}. Original error message: {}. At offset {}"</span>,
+<a href=#337 id=337 data-nosnippet>337</a>                types,
+<a href=#338 id=338 data-nosnippet>338</a>                err.message(),
+<a href=#339 id=339 data-nosnippet>339</a>                err.offset()
+<a href=#340 id=340 data-nosnippet>340</a>            )
+<a href=#341 id=341 data-nosnippet>341</a>        })<span class="question-mark">?</span>;
+<a href=#342 id=342 data-nosnippet>342</a>
+<a href=#343 id=343 data-nosnippet>343</a>        <span class="prelude-val">Ok</span>(())
+<a href=#344 id=344 data-nosnippet>344</a>    }
+<a href=#345 id=345 data-nosnippet>345</a>
+<a href=#346 id=346 data-nosnippet>346</a>    <span class="kw">pub fn </span>wasm_output_type_matches_wrapped_expected_output_type&lt;OT, W&gt;(
+<a href=#347 id=347 data-nosnippet>347</a>        proj: WasmProject,
+<a href=#348 id=348 data-nosnippet>348</a>        types: <span class="kw-2">&amp;</span>[IrType],
+<a href=#349 id=349 data-nosnippet>349</a>        output_type: OT,
+<a href=#350 id=350 data-nosnippet>350</a>        wasm: W,
+<a href=#351 id=351 data-nosnippet>351</a>        flags: WasmFlags,
+<a href=#352 id=352 data-nosnippet>352</a>        opcode: IrOpcode,
+<a href=#353 id=353 data-nosnippet>353</a>    ) -&gt; HQResult&lt;()&gt;
+<a href=#354 id=354 data-nosnippet>354</a>    <span class="kw">where
+<a href=#355 id=355 data-nosnippet>355</a>        </span>OT: FnOnce() -&gt; HQResult&lt;ReturnType&gt;,
+<a href=#356 id=356 data-nosnippet>356</a>        W: FnOnce(<span class="kw-2">&amp;</span>StepFunc, <span class="kw-2">&amp;</span>[IrType], Vec&lt;IrOpcode&gt;) -&gt; HQResult&lt;Vec&lt;InternalInstruction&gt;&gt;,
+<a href=#357 id=357 data-nosnippet>357</a>    {
+<a href=#358 id=358 data-nosnippet>358</a>        <span class="kw">let </span><span class="prelude-val">Ok</span>(output_type) = output_type() <span class="kw">else </span>{
+<a href=#359 id=359 data-nosnippet>359</a>            <span class="macro">println!</span>(<span class="string">"skipping failed output_type"</span>);
+<a href=#360 id=360 data-nosnippet>360</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#361 id=361 data-nosnippet>361</a>        };
+<a href=#362 id=362 data-nosnippet>362</a>        <span class="macro">println!</span>(<span class="string">"{output_type:?}"</span>);
+<a href=#363 id=363 data-nosnippet>363</a>        <span class="kw">let </span>registries = proj.registries();
+<a href=#364 id=364 data-nosnippet>364</a>        <span class="kw">let </span>params = types
+<a href=#365 id=365 data-nosnippet>365</a>            .iter()
+<a href=#366 id=366 data-nosnippet>366</a>            .copied()
+<a href=#367 id=367 data-nosnippet>367</a>            .map(WasmProject::ir_type_to_wasm)
+<a href=#368 id=368 data-nosnippet>368</a>            .chain([
+<a href=#369 id=369 data-nosnippet>369</a>                &lt;TNonNullable&lt;TStackArray&gt;&gt;::ty(registries.types())<span class="question-mark">?</span>,
+<a href=#370 id=370 data-nosnippet>370</a>                TypeRegistry::STRUCT_REF,
+<a href=#371 id=371 data-nosnippet>371</a>            ])
+<a href=#372 id=372 data-nosnippet>372</a>            .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#373 id=373 data-nosnippet>373</a>        <span class="kw">let </span>result = <span class="macro">vec!</span>[];
+<a href=#374 id=374 data-nosnippet>374</a>        <span class="kw">let </span>step_func = StepFunc::new_with_types(
+<a href=#375 id=375 data-nosnippet>375</a>            params.into(),
+<a href=#376 id=376 data-nosnippet>376</a>            result.into(),
+<a href=#377 id=377 data-nosnippet>377</a>            Rc::clone(<span class="kw-2">&amp;</span>registries),
+<a href=#378 id=378 data-nosnippet>378</a>            flags,
+<a href=#379 id=379 data-nosnippet>379</a>            StepTarget::Sprite(<span class="number">0</span>),
+<a href=#380 id=380 data-nosnippet>380</a>            <span class="number">0</span>,
+<a href=#381 id=381 data-nosnippet>381</a>            Rc::clone(proj.costume_names()),
+<a href=#382 id=382 data-nosnippet>382</a>            Box::new([<span class="number">0</span>]),
+<a href=#383 id=383 data-nosnippet>383</a>        );
+<a href=#384 id=384 data-nosnippet>384</a>        <span class="kw">let </span>drops = <span class="kw">match </span>output_type {
+<a href=#385 id=385 data-nosnippet>385</a>            ReturnType::Singleton(<span class="kw">_</span>) =&gt; <span class="number">1</span>,
+<a href=#386 id=386 data-nosnippet>386</a>            ReturnType::MultiValue(outs) =&gt; outs.len(),
+<a href=#387 id=387 data-nosnippet>387</a>            ReturnType::None =&gt; <span class="number">0</span>,
+<a href=#388 id=388 data-nosnippet>388</a>        };
+<a href=#389 id=389 data-nosnippet>389</a>        <span class="kw">let </span>test_opcodes = core::iter::once(opcode)
+<a href=#390 id=390 data-nosnippet>390</a>            .chain(core::iter::repeat_n(IrOpcode::hq_drop, drops))
+<a href=#391 id=391 data-nosnippet>391</a>            .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#392 id=392 data-nosnippet>392</a>        <span class="kw">let </span>wasm = wasm(<span class="kw-2">&amp;</span>step_func, types, test_opcodes)<span class="question-mark">?</span>;
+<a href=#393 id=393 data-nosnippet>393</a>        <span class="comment">// println!("{wasm:?}");
+<a href=#394 id=394 data-nosnippet>394</a>        </span><span class="kw">for </span>(i, <span class="kw">_</span>) <span class="kw">in </span>types.iter().enumerate() {
+<a href=#395 id=395 data-nosnippet>395</a>            step_func.add_instructions([InternalInstruction::Immediate(
+<a href=#396 id=396 data-nosnippet>396</a>                wasm_encoder::Instruction::LocalGet(i.try_into().unwrap()),
+<a href=#397 id=397 data-nosnippet>397</a>            )])<span class="question-mark">?</span>;
+<a href=#398 id=398 data-nosnippet>398</a>        }
+<a href=#399 id=399 data-nosnippet>399</a>        step_func.add_instructions(wasm)<span class="question-mark">?</span>;
 <a href=#400 id=400 data-nosnippet>400</a>
-<a href=#401 id=401 data-nosnippet>401</a>        </span>proj.steps().borrow_mut().push(step_func);
+<a href=#401 id=401 data-nosnippet>401</a>        <span class="comment">// println!("{:?}", step_func.instructions().borrow());
 <a href=#402 id=402 data-nosnippet>402</a>
-<a href=#403 id=403 data-nosnippet>403</a>        <span class="kw">let </span>wasm_bytes = proj.finish().unwrap().wasm_bytes;
+<a href=#403 id=403 data-nosnippet>403</a>        </span>proj.steps().borrow_mut().push(step_func);
 <a href=#404 id=404 data-nosnippet>404</a>
-<a href=#405 id=405 data-nosnippet>405</a>        <span class="macro">println!</span>(<span class="string">"{}"</span>, wasmprinter::print_bytes(wasm_bytes.clone()).unwrap());
+<a href=#405 id=405 data-nosnippet>405</a>        <span class="kw">let </span>wasm_bytes = proj.finish().unwrap().wasm_bytes;
 <a href=#406 id=406 data-nosnippet>406</a>
-<a href=#407 id=407 data-nosnippet>407</a>        wasmparser::validate(<span class="kw-2">&amp;</span>wasm_bytes).map_err(|err| {
-<a href=#408 id=408 data-nosnippet>408</a>            <span class="macro">make_hq_bug!</span>(
-<a href=#409 id=409 data-nosnippet>409</a>                <span class="string">"invalid wasm module with types {:?}. Original error message: {}"</span>,
-<a href=#410 id=410 data-nosnippet>410</a>                types,
-<a href=#411 id=411 data-nosnippet>411</a>                err.message()
-<a href=#412 id=412 data-nosnippet>412</a>            )
-<a href=#413 id=413 data-nosnippet>413</a>        })<span class="question-mark">?</span>;
-<a href=#414 id=414 data-nosnippet>414</a>
-<a href=#415 id=415 data-nosnippet>415</a>        <span class="prelude-val">Ok</span>(())
-<a href=#416 id=416 data-nosnippet>416</a>    }
-<a href=#417 id=417 data-nosnippet>417</a>}
+<a href=#407 id=407 data-nosnippet>407</a>        <span class="macro">println!</span>(<span class="string">"{}"</span>, wasmprinter::print_bytes(wasm_bytes.clone()).unwrap());
+<a href=#408 id=408 data-nosnippet>408</a>
+<a href=#409 id=409 data-nosnippet>409</a>        wasmparser::validate(<span class="kw-2">&amp;</span>wasm_bytes).map_err(|err| {
+<a href=#410 id=410 data-nosnippet>410</a>            <span class="macro">make_hq_bug!</span>(
+<a href=#411 id=411 data-nosnippet>411</a>                <span class="string">"invalid wasm module with types {:?}. Original error message: {}"</span>,
+<a href=#412 id=412 data-nosnippet>412</a>                types,
+<a href=#413 id=413 data-nosnippet>413</a>                err.message()
+<a href=#414 id=414 data-nosnippet>414</a>            )
+<a href=#415 id=415 data-nosnippet>415</a>        })<span class="question-mark">?</span>;
+<a href=#416 id=416 data-nosnippet>416</a>
+<a href=#417 id=417 data-nosnippet>417</a>        <span class="prelude-val">Ok</span>(())
+<a href=#418 id=418 data-nosnippet>418</a>    }
+<a href=#419 id=419 data-nosnippet>419</a>}
 </code></pre></div></section></main></body></html>
