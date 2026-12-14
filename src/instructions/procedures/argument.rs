@@ -90,7 +90,7 @@ pub fn wasm(
             "proc argument type didn't match that of the corresponding function param"
         );
         Ok(wasm![
-            LocalGet(2), // this should be initialised as a nonnull struct ref
+            LocalGet(3), // this should be initialised as a nonnull struct ref
             StructGet {
                 struct_type_index,
                 field_index: (*index)

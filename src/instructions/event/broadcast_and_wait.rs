@@ -41,7 +41,7 @@ pub fn wasm(
     func.free_local(arr_local)?;
 
     Ok(wasm![
-        LocalGet((func.params().len() - 2).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
+        LocalGet((func.params().len() - 3).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         #LazyBroadcastSpawnAndWait((broadcast.clone(), *poll_step, *next_step, arr_local))
     ])
 }
@@ -91,6 +91,7 @@ mod test {
             Box::from([
                 <TNonNullable<TStackArray>>::ty(wasm_proj.registries().types()).unwrap(),
                 TypeRegistry::STRUCT_REF,
+                ValType::I32,
             ]),
             Box::from([]),
             wasm_proj.registries(),

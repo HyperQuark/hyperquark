@@ -312,6 +312,7 @@ impl StepFunc {
             params: Box::new([
                 <TNonNullable<TStackArray>>::ty(registries.types())?,
                 TypeRegistry::STRUCT_REF,
+                ValType::I32,
             ]),
             output: Box::new([]),
             registries,
@@ -510,12 +511,14 @@ impl StepFunc {
                     .chain([
                         <TNonNullable<TStackArray>>::ty(registries.types())?,
                         TypeRegistry::STRUCT_REF,
+                        ValType::I32,
                     ])
                     .collect()
             } else {
                 Box::from([
                     <TNonNullable<TStackArray>>::ty(registries.types())?,
                     TypeRegistry::STRUCT_REF,
+                    ValType::I32,
                 ])
             };
             let outputs = if step.try_borrow()?.context().warp {
@@ -558,11 +561,11 @@ impl StepFunc {
                 nullable: false,
                 heap_type: HeapType::Concrete(arg_struct_type),
             }))?;
-            hq_assert_eq!(struct_local, 2);
+            hq_assert_eq!(struct_local, 3);
             step_func.add_instructions(wasm![
                 LocalGet(1),
                 RefCastNonNull(HeapType::Concrete(arg_struct_type)),
-                LocalSet(2),
+                LocalSet(3),
             ])?;
         }
         let instrs = Self::compile_instructions(&step_func, step.try_borrow()?.opcodes())?;
