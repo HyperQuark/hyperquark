@@ -203,7 +203,7 @@
 <a href=#64 id=64 data-nosnippet>64</a>
 <a href=#65 id=65 data-nosnippet>65</a>    <span class="prelude-val">Ok</span>(<span class="macro">wasm!</span>[
 <a href=#66 id=66 data-nosnippet>66</a>        LocalGet(
-<a href=#67 id=67 data-nosnippet>67</a>            (func.params().len() - <span class="number">2</span>)
+<a href=#67 id=67 data-nosnippet>67</a>            (func.params().len() - <span class="number">3</span>)
 <a href=#68 id=68 data-nosnippet>68</a>                .try_into()
 <a href=#69 id=69 data-nosnippet>69</a>                .map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"local index out of bounds"</span>))<span class="question-mark">?
 <a href=#70 id=70 data-nosnippet>70</a>        </span>),
@@ -261,23 +261,24 @@
 <a href=#122 id=122 data-nosnippet>122</a>            Box::from([
 <a href=#123 id=123 data-nosnippet>123</a>                &lt;TNonNullable&lt;TStackArray&gt;&gt;::ty(wasm_proj.registries().types()).unwrap(),
 <a href=#124 id=124 data-nosnippet>124</a>                TypeRegistry::STRUCT_REF,
-<a href=#125 id=125 data-nosnippet>125</a>            ]),
-<a href=#126 id=126 data-nosnippet>126</a>            Box::from([]),
-<a href=#127 id=127 data-nosnippet>127</a>            wasm_proj.registries(),
-<a href=#128 id=128 data-nosnippet>128</a>            flags,
-<a href=#129 id=129 data-nosnippet>129</a>            StepTarget::Sprite(<span class="number">0</span>),
-<a href=#130 id=130 data-nosnippet>130</a>            <span class="number">0</span>,
-<a href=#131 id=131 data-nosnippet>131</a>            Rc::new(<span class="macro">vec!</span>[]),
-<a href=#132 id=132 data-nosnippet>132</a>            Box::new([<span class="number">0</span>]),
-<a href=#133 id=133 data-nosnippet>133</a>        );
-<a href=#134 id=134 data-nosnippet>134</a>        wasm_proj.steps().borrow_mut().push(step_func);
-<a href=#135 id=135 data-nosnippet>135</a>    }
-<a href=#136 id=136 data-nosnippet>136</a>}
-<a href=#137 id=137 data-nosnippet>137</a>
-<a href=#138 id=138 data-nosnippet>138</a><span class="macro">crate::instructions_test!</span> (
-<a href=#139 id=139 data-nosnippet>139</a>    <span class="kw">mod </span>tests <span class="kw">for </span>sensing_askandwait(t) {
-<a href=#140 id=140 data-nosnippet>140</a>        fields = <span class="kw">super</span>::test::make_fields();
-<a href=#141 id=141 data-nosnippet>141</a>        setup = <span class="kw">super</span>::test::setup_project;
-<a href=#142 id=142 data-nosnippet>142</a>    }
-<a href=#143 id=143 data-nosnippet>143</a>);
+<a href=#125 id=125 data-nosnippet>125</a>                ValType::I32,
+<a href=#126 id=126 data-nosnippet>126</a>            ]),
+<a href=#127 id=127 data-nosnippet>127</a>            Box::from([]),
+<a href=#128 id=128 data-nosnippet>128</a>            wasm_proj.registries(),
+<a href=#129 id=129 data-nosnippet>129</a>            flags,
+<a href=#130 id=130 data-nosnippet>130</a>            StepTarget::Sprite(<span class="number">0</span>),
+<a href=#131 id=131 data-nosnippet>131</a>            <span class="number">0</span>,
+<a href=#132 id=132 data-nosnippet>132</a>            Rc::new(<span class="macro">vec!</span>[]),
+<a href=#133 id=133 data-nosnippet>133</a>            Box::new([<span class="number">0</span>]),
+<a href=#134 id=134 data-nosnippet>134</a>        );
+<a href=#135 id=135 data-nosnippet>135</a>        wasm_proj.steps().borrow_mut().push(step_func);
+<a href=#136 id=136 data-nosnippet>136</a>    }
+<a href=#137 id=137 data-nosnippet>137</a>}
+<a href=#138 id=138 data-nosnippet>138</a>
+<a href=#139 id=139 data-nosnippet>139</a><span class="macro">crate::instructions_test!</span> (
+<a href=#140 id=140 data-nosnippet>140</a>    <span class="kw">mod </span>tests <span class="kw">for </span>sensing_askandwait(t) {
+<a href=#141 id=141 data-nosnippet>141</a>        fields = <span class="kw">super</span>::test::make_fields();
+<a href=#142 id=142 data-nosnippet>142</a>        setup = <span class="kw">super</span>::test::setup_project;
+<a href=#143 id=143 data-nosnippet>143</a>    }
+<a href=#144 id=144 data-nosnippet>144</a>);
 </code></pre></div></section></main></body></html>
