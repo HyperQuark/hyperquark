@@ -63,6 +63,7 @@ pub fn wasm(
     }
 
     wasm.extend(wasm![
+        LocalGet((func.params().len() - 3).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         LocalGet((func.params().len() - 2).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         LocalGet((func.params().len() - 1).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         #LazyWarpedProcCall(Rc::clone(proc))
@@ -132,6 +133,7 @@ mod test {
                 .chain([
                     <TNonNullable<TStackArray>>::ty(wasm_proj.registries().types()).unwrap(),
                     crate::wasm::registries::TypeRegistry::STRUCT_REF,
+                    ValType::I32,
                 ])
                 .collect(),
             vec![].into(),

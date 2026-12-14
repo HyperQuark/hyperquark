@@ -227,6 +227,8 @@ pub use test_util::*;
 
 #[cfg(test)]
 mod test_util {
+    use wasm_encoder::ValType;
+
     use crate::instructions::IrOpcode;
     use crate::ir::{IrType, ReturnType, Step, StepContext, Target};
     use crate::prelude::*;
@@ -291,6 +293,7 @@ mod test_util {
             .chain([
                 <TNonNullable<TStackArray>>::ty(registries.types())?,
                 TypeRegistry::STRUCT_REF,
+                ValType::I32,
             ])
             .collect::<Vec<_>>();
         let result = match output_type {
@@ -368,6 +371,7 @@ mod test_util {
             .chain([
                 <TNonNullable<TStackArray>>::ty(registries.types())?,
                 TypeRegistry::STRUCT_REF,
+                ValType::I32,
             ])
             .collect::<Vec<_>>();
         let result = vec![];

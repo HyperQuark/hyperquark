@@ -23,6 +23,7 @@ rec_group! {
             {(
                 {TNonNullable{{TStackArray}}},
                 {TNullable{{TStructRef}}},
+                {TI32},
             )},
             {()}
         };

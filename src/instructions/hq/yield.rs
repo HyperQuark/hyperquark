@@ -72,7 +72,7 @@ pub fn wasm(
             // let stack_array_ty = <TDynArray<TNullable<TStackStruct>>>::ty(&types)?;
             let step_struct_ty = TStackStruct::ty(&types)?;
 
-            let stack_local = (func.params().len() - 2) as u32;
+            let stack_local = (func.params().len() - 3) as u32;
 
             let stack_len_local = func.local(ValType::I32)?;
             let step_struct_local = func.local(<TNonNullable<TStackStruct>>::ty(&types)?)?;
@@ -115,6 +115,7 @@ pub fn wasm(
                     struct_type_index: step_struct_ty,
                     field_index: 1,
                 },
+                LocalGet((func.params().len() - 1).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
                 LocalGet(step_struct_local),
                 StructGet {
                     struct_type_index: step_struct_ty,
@@ -139,7 +140,7 @@ pub fn wasm(
             // let stack_array_ty = <TDynArray<TNullable<TStackStruct>>>::ty(&types)?;
             // let step_func_ty = TStepFunc::ty(&types)?;
 
-            let stack_local = (func.params().len() - 2) as u32;
+            let stack_local = (func.params().len() - 3) as u32;
 
             let stack_len =
                 static_functions.register::<DynArrayLen<TNullable<TStackStruct>>, _>()?;

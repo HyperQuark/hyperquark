@@ -35,6 +35,8 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
             const LOCAL_THREAD_LIST: u32 = 4;
             const LOCAL_THREAD: u32 = 5;
             const LOCAL_STEP: u32 = 6;
+            const LOCAL_WASM_TARGET_INDEX: u32 = 7;
+            const LOCAL_TARGET_THREADS_STRUCT: u32 = 8;
 
             let types = Rc::clone(proj.registries().types());
 
@@ -86,6 +88,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                                 ))? as u32
                     ),
                     RefAsNonNull,
+                    LocalTee(LOCAL_TARGET_THREADS_STRUCT),
                     StructGet {
                         struct_type_index: target_thread_struct_type,
                         field_index: 1,
@@ -104,6 +107,12 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     LocalTee(LOCAL_THREADS_NUM),
                     I32Eqz,
                     BrIf(0),
+                    LocalGet(LOCAL_TARGET_THREADS_STRUCT),
+                    StructGet {
+                        struct_type_index: target_thread_struct_type,
+                        field_index: 0,
+                    },
+                    LocalSet(LOCAL_WASM_TARGET_INDEX),
                     I32Const(0),
                     LocalSet(LOCAL_STACK_INDEX),
                     Loop(WasmBlockType::Empty),
@@ -156,6 +165,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                         struct_type_index: stack_struct_type,
                         field_index: 1,
                     },
+                    LocalGet(LOCAL_WASM_TARGET_INDEX),
                     LocalGet(LOCAL_STEP),
                     StructGet {
                         struct_type_index: stack_struct_type,
@@ -192,6 +202,8 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     <TNonNullable<TThreadArray>>::ty(&types)?,
                     <TNonNullable<TStackArray>>::ty(&types)?,
                     <TNonNullable<TStackStruct>>::ty(&types)?,
+                    ValType::I32,
+                    <TNonNullable<TTargetThreadsStruct>>::ty(&types)?,
                 ]),
             }))
         },
