@@ -12,14 +12,7 @@ pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstr
         ("looks", "switchcostumeto".into()),
         (vec![ValType::I32, ValType::I32], vec![]),
     )?;
-    let offset = match func.target() {
-        StepTarget::Sprite(index) => {
-            mem_layout::stage::BLOCK_SIZE
-                + index * mem_layout::sprite::BLOCK_SIZE
-                + mem_layout::sprite::COSTUME
-        }
-        StepTarget::Stage => mem_layout::stage::COSTUME,
-    };
+    let base_offset = mem_layout::stage::BLOCK_SIZE + mem_layout::sprite::COSTUME;
 
     let local_index = func.local(ValType::I32)?;
     func.free_local(local_index)?;
@@ -40,19 +33,41 @@ pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstr
             I32LtS,
             I32And,
             If(BlockType::Empty),
-            I32Const(0),
-            LocalGet(local_index),
-            I32Store(MemArg {
-                offset: offset.into(),
-                align: 2,
-                memory_index: 0,
-            }),
+        ]
+        .into_iter()
+        .chain(if func.target() == StepTarget::Stage {
+            wasm![
+                I32Const(0),
+                LocalGet(local_index),
+                I32Store(MemArg {
+                    offset: mem_layout::stage::COSTUME.into(),
+                    align: 2,
+                    memory_index: 0,
+                })
+            ]
+        } else {
+            wasm![
+                LocalGet(func.params().len() as u32 - 1),
+                I32Const(1),
+                I32Sub,
+                I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+                I32Mul,
+                LocalGet(local_index),
+                I32Store(MemArg {
+                    offset: base_offset.into(),
+                    align: 2,
+                    memory_index: 0,
+                })
+            ]
+        })
+        .chain(wasm![
             LocalGet(local_index),
             I32Const(ir_target_index),
             Call(func_index),
             // TODO: if out of range, try parsing as string
             End,
-        ]
+        ])
+        .collect()
     } else {
         hq_todo!("non-integer input types for looks_switchcostumetos")
     })

@@ -36,7 +36,7 @@ pub fn wasm(
     &Fields { layer }: &Fields,
 ) -> HQResult<Vec<InternalInstruction>> {
     Ok(match func.target() {
-        StepTarget::Sprite(index) => {
+        StepTarget::Sprite(_) => {
             let ir_target_index: i32 = func
                 .target_index()
                 .try_into()
@@ -45,8 +45,7 @@ pub fn wasm(
                 ("looks", "gotofrontback".into()),
                 (vec![ValType::I32, ValType::I32], vec![]),
             )?;
-            let generic_offset = mem_layout::stage::BLOCK_SIZE + mem_layout::sprite::LAYER;
-            let offset = generic_offset + index * mem_layout::sprite::BLOCK_SIZE;
+            let base_offset = mem_layout::stage::BLOCK_SIZE + mem_layout::sprite::LAYER;
             let threadss_global = func
                 .registries()
                 .globals()
@@ -91,9 +90,13 @@ pub fn wasm(
                     Layer::Back => 0,
                 }),
                 LocalSet(target_pos_local),
-                I32Const(0),
+                LocalGet(func.params().len() as u32 - 1),
+                I32Const(1),
+                I32Sub,
+                I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+                I32Mul,
                 I32Load16U(MemArg {
-                    offset: u64::from(offset),
+                    offset: u64::from(base_offset),
                     align: 1,
                     memory_index: 0,
                 }),
@@ -139,10 +142,14 @@ pub fn wasm(
                 LocalGet(target_pos_local),
                 LocalGet(temp_threads_struct_local),
                 #StaticFunctionCall(dyn_array_set),
-                I32Const(0),
+                LocalGet(func.params().len() as u32 - 1),
+                I32Const(1),
+                I32Sub,
+                I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+                I32Mul,
                 LocalGet(target_pos_local),
                 I32Store16(MemArg {
-                    offset: u64::from(offset),
+                    offset: u64::from(base_offset),
                     align: 1,
                     memory_index: 0,
                 }),
@@ -161,7 +168,7 @@ pub fn wasm(
                 I32Mul,
                 LocalGet(current_pos_local),
                 I32Store16(MemArg {
-                    offset: u64::from(generic_offset),
+                    offset: u64::from(base_offset),
                     align: 1,
                     memory_index: 0,
                 }),
