@@ -5,10 +5,10 @@ use wasm_encoder::{
 };
 
 use crate::prelude::*;
-use crate::registry::MapRegistry;
+use crate::registry::{MapRegistry, RegistryResult};
 use crate::wasm::registries::TypeRegistry;
 use crate::wasm::registries::types::{
-    ListItem, StructSubTypes, TNonNullable, TRefType, TTargetThreadArray, TType,
+    ListItem, StructSubTypes, TDynArray, TI32, TNonNullable, TRefType, TTargetThreadArray, TType,
 };
 
 #[derive(Copy, Clone, Debug)]
@@ -37,8 +37,7 @@ pub type GlobalRegistry =
 impl GlobalRegistry {
     pub fn threads_count<N>(&self) -> HQResult<N>
     where
-        N: TryFrom<usize>,
-        <N as TryFrom<usize>>::Error: fmt::Debug,
+        N: RegistryResult,
     {
         self.register(
             "threads_count".into(),
@@ -55,8 +54,7 @@ impl GlobalRegistry {
     // the end of identifiers for nested lists
     pub fn threadss<N>(&self, types: &Rc<TypeRegistry>, num_targets: u32) -> HQResult<N>
     where
-        N: TryFrom<usize>,
-        <N as TryFrom<usize>>::Error: fmt::Debug,
+        N: RegistryResult,
     {
         let struct_type = types.register_comp::<TTargetThreadArray, u32>()?;
         let array_type = <<<TTargetThreadArray as StructSubTypes>::Fields as ListItem<0>>::Get as TRefType>::HeapType::ty(types)?;
@@ -70,8 +68,31 @@ impl GlobalRegistry {
                     Instruction::ArrayNewDefault(array_type),
                     Instruction::I32Const(0),
                     Instruction::StructNew(struct_type),
-                ]), // TODO: initialise properly
-                GlobalMutable(true),
+                ]),
+                GlobalMutable(false),
+                GlobalExportable(false),
+            ),
+        )
+    }
+
+    pub fn available_clone_slots<N>(&self, types: &Rc<TypeRegistry>) -> HQResult<N>
+    where
+        N: RegistryResult,
+    {
+        let struct_type = types.register_comp::<TDynArray<TI32>, u32>()?;
+        let array_type = <<<TDynArray<TI32> as StructSubTypes>::Fields as ListItem<0>>::Get as TRefType>::HeapType::ty(types)?;
+
+        self.register(
+            "available_clone_slots".into(),
+            (
+                <TNonNullable<TDynArray<TI32>> as TType<ValType>>::ty(types)?,
+                ConstExpr::extended([
+                    Instruction::I32Const(300),
+                    Instruction::ArrayNewDefault(array_type),
+                    Instruction::I32Const(0),
+                    Instruction::StructNew(struct_type),
+                ]),
+                GlobalMutable(false),
                 GlobalExportable(false),
             ),
         )
