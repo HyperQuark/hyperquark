@@ -5,16 +5,17 @@ use super::super::prelude::*;
 use crate::wasm::{StepTarget, mem_layout};
 
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
-    let StepTarget::Sprite(wasm_target_index) = func.target() else {
+    let StepTarget::Sprite(_) = func.target() else {
         hq_bad_proj!("motion_direction called in stage")
     };
     Ok(wasm![
-        I32Const(0),
+        LocalGet(func.params().len() as u32 - 1),
+        I32Const(1),
+        I32Sub,
+        I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+        I32Mul,
         F64Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::ROTATION)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::ROTATION).into(),
             align: 3,
             memory_index: 0
         }),

@@ -220,7 +220,7 @@ impl Instruction {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum StepTarget {
     Stage,
     /// Holds the WASM index of the sprite.
