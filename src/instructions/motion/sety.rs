@@ -5,10 +5,6 @@ use super::super::prelude::*;
 use crate::wasm::{StepTarget, mem_layout};
 
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
-    let ir_target_index: i32 = func
-        .target_index()
-        .try_into()
-        .map_err(|_| make_hq_bug!("target index out of bounds"))?;
     let move_func_index = func.registries().external_functions().register(
         ("motion", "gotoxy".into()),
         (vec![ValType::F64, ValType::F64, ValType::I32], vec![]),
@@ -115,7 +111,7 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
         }),
         LocalGet(x_local),
         LocalGet(y_local),
-        I32Const(ir_target_index),
+        LocalGet(func.params().len() as u32 - 1),
         Call(move_func_index),
     ])
 }

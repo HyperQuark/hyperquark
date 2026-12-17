@@ -37,10 +37,6 @@ pub fn wasm(
 ) -> HQResult<Vec<InternalInstruction>> {
     Ok(match func.target() {
         StepTarget::Sprite(_) => {
-            let ir_target_index: i32 = func
-                .target_index()
-                .try_into()
-                .map_err(|_| make_hq_bug!("target index out of bounds"))?;
             let func_index = func.registries().external_functions().register(
                 ("looks", "gotofrontback".into()),
                 (vec![ValType::I32, ValType::I32], vec![]),
@@ -192,7 +188,7 @@ pub fn wasm(
             .chain(wasm![
                 BrIf(0),
                 End,
-                I32Const(ir_target_index),
+                LocalGet(func.params().len() as u32 - 1),
                 I32Const(match layer {
                     Layer::Back => -1,
                     Layer::Front => 1,

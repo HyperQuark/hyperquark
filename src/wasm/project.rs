@@ -511,6 +511,7 @@ impl WasmProject {
             .map(|&i| {
                 Ok(wasm![
                     I32Const(
+                        // TODO: some/all(?) events need to trigger for all clones, not just the base target
                         steps
                             .try_borrow()?
                             .get(i as usize)

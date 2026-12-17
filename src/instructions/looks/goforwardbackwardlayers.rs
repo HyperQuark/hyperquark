@@ -10,10 +10,6 @@ use crate::wasm::{StepTarget, mem_layout};
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
     Ok(match func.target() {
         StepTarget::Sprite(_) => {
-            let ir_target_index: i32 = func
-                .target_index()
-                .try_into()
-                .map_err(|_| make_hq_bug!("target index out of bounds"))?;
             let func_index = func.registries().external_functions().register(
                 ("looks", "changelayer".into()),
                 (vec![ValType::I32, ValType::I32], vec![]),
@@ -183,8 +179,9 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
                 BrIf(1),
                 End,
                 End,
-                I32Const(ir_target_index),
-                LocalGet(change_local),Call(func_index),
+                LocalGet(func.params().len() as u32 - 1),
+                LocalGet(change_local),
+                Call(func_index),
             ]
         }
         StepTarget::Stage => wasm![Drop],

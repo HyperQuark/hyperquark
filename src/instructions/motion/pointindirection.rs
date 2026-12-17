@@ -8,10 +8,6 @@ pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstr
     let StepTarget::Sprite(_) = func.target() else {
         hq_bad_proj!("motion_pointindirection called in stage")
     };
-    let ir_target_index: i32 = func
-        .target_index()
-        .try_into()
-        .map_err(|_| make_hq_bug!("target index out of bounds"))?;
     let local_idx = func.local(ValType::F64)?;
     let t1 = inputs[0];
     let imported_func = func.registries().external_functions().register(
@@ -34,7 +30,7 @@ pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstr
             align: 3,
             memory_index: 0
         }),
-        I32Const(ir_target_index),
+        LocalGet(func.params().len() as u32 - 1),
         LocalGet(local_idx),
         Call(imported_func),
     ];
