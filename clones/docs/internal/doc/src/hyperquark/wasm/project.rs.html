@@ -650,282 +650,283 @@
 <a href=#511 id=511 data-nosnippet>511</a>            .map(|<span class="kw-2">&amp;</span>i| {
 <a href=#512 id=512 data-nosnippet>512</a>                <span class="prelude-val">Ok</span>(<span class="macro">wasm!</span>[
 <a href=#513 id=513 data-nosnippet>513</a>                    I32Const(
-<a href=#514 id=514 data-nosnippet>514</a>                        steps
-<a href=#515 id=515 data-nosnippet>515</a>                            .try_borrow()<span class="question-mark">?
-<a href=#516 id=516 data-nosnippet>516</a>                            </span>.get(i <span class="kw">as </span>usize)
-<a href=#517 id=517 data-nosnippet>517</a>                            .ok_or_else(|| <span class="macro">make_hq_bug!</span>(<span class="string">"step index out of bounds"</span>))<span class="question-mark">?
-<a href=#518 id=518 data-nosnippet>518</a>                            </span>.target_index() <span class="kw">as </span>i32
-<a href=#519 id=519 data-nosnippet>519</a>                    ),
-<a href=#520 id=520 data-nosnippet>520</a>                    RefFunc(i + <span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ static_func_count),
-<a href=#521 id=521 data-nosnippet>521</a>                    RefNull(HeapType::Abstract {
-<a href=#522 id=522 data-nosnippet>522</a>                        shared: <span class="bool-val">false</span>,
-<a href=#523 id=523 data-nosnippet>523</a>                        ty: AbstractHeapType::Struct
-<a href=#524 id=524 data-nosnippet>524</a>                    }),
-<a href=#525 id=525 data-nosnippet>525</a>                    #StaticFunctionCall(spawn_new_thread),
-<a href=#526 id=526 data-nosnippet>526</a>                    Drop,
-<a href=#527 id=527 data-nosnippet>527</a>                ])
-<a href=#528 id=528 data-nosnippet>528</a>            })
-<a href=#529 id=529 data-nosnippet>529</a>            .flatten_ok()
-<a href=#530 id=530 data-nosnippet>530</a>            .collect::&lt;HQResult&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;&gt;()<span class="question-mark">?</span>;
-<a href=#531 id=531 data-nosnippet>531</a>
-<a href=#532 id=532 data-nosnippet>532</a>        <span class="kw">for </span>instruction <span class="kw">in </span>instrs {
-<a href=#533 id=533 data-nosnippet>533</a>            <span class="kw">for </span>real_instruction <span class="kw">in </span>instruction.eval(
-<a href=#534 id=534 data-nosnippet>534</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.events,
-<a href=#535 id=535 data-nosnippet>535</a>                <span class="self">self</span>.registries().types(),
-<a href=#536 id=536 data-nosnippet>536</a>                <span class="self">self</span>.threads_count_global()<span class="question-mark">?</span>,
-<a href=#537 id=537 data-nosnippet>537</a>                <span class="self">self</span>.spawn_new_thread_func()<span class="question-mark">?</span>,
-<a href=#538 id=538 data-nosnippet>538</a>                <span class="self">self</span>.spawn_thread_in_stack_func()<span class="question-mark">?</span>,
-<a href=#539 id=539 data-nosnippet>539</a>                <span class="self">self</span>.imported_func_count()<span class="question-mark">?</span>,
-<a href=#540 id=540 data-nosnippet>540</a>                static_func_count,
-<a href=#541 id=541 data-nosnippet>541</a>                <span class="self">self</span>.imported_global_count()<span class="question-mark">?</span>,
-<a href=#542 id=542 data-nosnippet>542</a>                <span class="self">self</span>.steps(),
-<a href=#543 id=543 data-nosnippet>543</a>            )<span class="question-mark">? </span>{
-<a href=#544 id=544 data-nosnippet>544</a>                func.instruction(<span class="kw-2">&amp;</span>real_instruction);
-<a href=#545 id=545 data-nosnippet>545</a>            }
-<a href=#546 id=546 data-nosnippet>546</a>        }
-<a href=#547 id=547 data-nosnippet>547</a>        <span class="kw">for </span>instruction <span class="kw">in </span><span class="macro">wasm!</span>[
-<a href=#548 id=548 data-nosnippet>548</a>            #LazyGlobalGet(threads_count),
-<a href=#549 id=549 data-nosnippet>549</a>            I32Const(
-<a href=#550 id=550 data-nosnippet>550</a>                i32::try_from(indices.len())
-<a href=#551 id=551 data-nosnippet>551</a>                    .map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"indices len out of bounds"</span>))<span class="question-mark">?
-<a href=#552 id=552 data-nosnippet>552</a>            </span>),
-<a href=#553 id=553 data-nosnippet>553</a>            I32Add,
-<a href=#554 id=554 data-nosnippet>554</a>            #LazyGlobalSet(threads_count)
-<a href=#555 id=555 data-nosnippet>555</a>        ] {
-<a href=#556 id=556 data-nosnippet>556</a>            <span class="kw">for </span>real_instruction <span class="kw">in </span>instruction.eval(
-<a href=#557 id=557 data-nosnippet>557</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.events,
-<a href=#558 id=558 data-nosnippet>558</a>                <span class="self">self</span>.registries().types(),
-<a href=#559 id=559 data-nosnippet>559</a>                <span class="self">self</span>.threads_count_global()<span class="question-mark">?</span>,
-<a href=#560 id=560 data-nosnippet>560</a>                <span class="self">self</span>.spawn_new_thread_func()<span class="question-mark">?</span>,
-<a href=#561 id=561 data-nosnippet>561</a>                <span class="self">self</span>.spawn_thread_in_stack_func()<span class="question-mark">?</span>,
-<a href=#562 id=562 data-nosnippet>562</a>                <span class="self">self</span>.imported_func_count()<span class="question-mark">?</span>,
-<a href=#563 id=563 data-nosnippet>563</a>                static_func_count,
-<a href=#564 id=564 data-nosnippet>564</a>                <span class="self">self</span>.imported_global_count()<span class="question-mark">?</span>,
-<a href=#565 id=565 data-nosnippet>565</a>                <span class="self">self</span>.steps(),
-<a href=#566 id=566 data-nosnippet>566</a>            )<span class="question-mark">? </span>{
-<a href=#567 id=567 data-nosnippet>567</a>                func.instruction(<span class="kw-2">&amp;</span>real_instruction);
-<a href=#568 id=568 data-nosnippet>568</a>            }
-<a href=#569 id=569 data-nosnippet>569</a>        }
-<a href=#570 id=570 data-nosnippet>570</a>        func.instruction(<span class="kw-2">&amp;</span>Instruction::End);
-<a href=#571 id=571 data-nosnippet>571</a>
-<a href=#572 id=572 data-nosnippet>572</a>        funcs.function(<span class="self">self</span>.registries().types().function(<span class="macro">vec!</span>[], <span class="macro">vec!</span>[])<span class="question-mark">?</span>);
-<a href=#573 id=573 data-nosnippet>573</a>        codes.function(<span class="kw-2">&amp;</span>func);
-<a href=#574 id=574 data-nosnippet>574</a>        exports.export(
-<a href=#575 id=575 data-nosnippet>575</a>            <span class="kw-2">&amp;</span>export_name,
-<a href=#576 id=576 data-nosnippet>576</a>            ExportKind::Func,
-<a href=#577 id=577 data-nosnippet>577</a>            <span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ funcs.len() - <span class="number">1</span>,
-<a href=#578 id=578 data-nosnippet>578</a>        );
-<a href=#579 id=579 data-nosnippet>579</a>
-<a href=#580 id=580 data-nosnippet>580</a>        <span class="prelude-val">Ok</span>(<span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ funcs.len() - <span class="number">1</span>)
-<a href=#581 id=581 data-nosnippet>581</a>    }
-<a href=#582 id=582 data-nosnippet>582</a>
-<a href=#583 id=583 data-nosnippet>583</a>    <span class="kw">fn </span>finish_events(
-<a href=#584 id=584 data-nosnippet>584</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
-<a href=#585 id=585 data-nosnippet>585</a>        funcs: <span class="kw-2">&amp;mut </span>FunctionSection,
-<a href=#586 id=586 data-nosnippet>586</a>        codes: <span class="kw-2">&amp;mut </span>CodeSection,
-<a href=#587 id=587 data-nosnippet>587</a>        exports: <span class="kw-2">&amp;mut </span>ExportSection,
-<a href=#588 id=588 data-nosnippet>588</a>        static_func_count: u32,
-<a href=#589 id=589 data-nosnippet>589</a>        steps: <span class="kw-2">&amp;</span>Rc&lt;RefCell&lt;Vec&lt;StepFunc&gt;&gt;&gt;,
-<a href=#590 id=590 data-nosnippet>590</a>    ) -&gt; HQResult&lt;()&gt; {
-<a href=#591 id=591 data-nosnippet>591</a>        <span class="kw">let </span>event_funcs = <span class="self">self
-<a href=#592 id=592 data-nosnippet>592</a>            </span>.events
-<a href=#593 id=593 data-nosnippet>593</a>            .iter()
-<a href=#594 id=594 data-nosnippet>594</a>            .map(|(event, indices)| {
-<a href=#595 id=595 data-nosnippet>595</a>                <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>((
-<a href=#596 id=596 data-nosnippet>596</a>                    event,
-<a href=#597 id=597 data-nosnippet>597</a>                    <span class="self">self</span>.finish_event(
-<a href=#598 id=598 data-nosnippet>598</a>                        <span class="kw">match </span>event {
-<a href=#599 id=599 data-nosnippet>599</a>                            Event::FlagClicked =&gt; <span class="string">"flag_clicked"</span>.into(),
-<a href=#600 id=600 data-nosnippet>600</a>                            Event::Broadcast(<span class="kw">_</span>) =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>), <span class="comment">// broadcasts handled in the sender blocks
-<a href=#601 id=601 data-nosnippet>601</a>                            </span>Event::SpriteClicked(index) =&gt; {
-<a href=#602 id=602 data-nosnippet>602</a>                                <span class="macro">format!</span>(<span class="string">"spriteClicked{index}"</span>).into_boxed_str()
-<a href=#603 id=603 data-nosnippet>603</a>                            }
-<a href=#604 id=604 data-nosnippet>604</a>                        },
-<a href=#605 id=605 data-nosnippet>605</a>                        indices,
-<a href=#606 id=606 data-nosnippet>606</a>                        funcs,
-<a href=#607 id=607 data-nosnippet>607</a>                        codes,
-<a href=#608 id=608 data-nosnippet>608</a>                        exports,
-<a href=#609 id=609 data-nosnippet>609</a>                        static_func_count,
-<a href=#610 id=610 data-nosnippet>610</a>                        steps,
-<a href=#611 id=611 data-nosnippet>611</a>                    )<span class="question-mark">?</span>,
-<a href=#612 id=612 data-nosnippet>612</a>                )))
-<a href=#613 id=613 data-nosnippet>613</a>            })
-<a href=#614 id=614 data-nosnippet>614</a>            .collect::&lt;HQResult&lt;Box&lt;[<span class="kw">_</span>]&gt;&gt;&gt;()<span class="question-mark">?
-<a href=#615 id=615 data-nosnippet>615</a>            </span>.into_iter()
-<a href=#616 id=616 data-nosnippet>616</a>            .flatten()
-<a href=#617 id=617 data-nosnippet>617</a>            .collect::&lt;BTreeMap&lt;<span class="kw">_</span>, <span class="kw">_</span>&gt;&gt;();
-<a href=#618 id=618 data-nosnippet>618</a>        <span class="kw">let </span>sprite_clicked_indices: Box&lt;[i32]&gt; = <span class="self">self
-<a href=#619 id=619 data-nosnippet>619</a>            </span>.events
-<a href=#620 id=620 data-nosnippet>620</a>            .keys()
-<a href=#621 id=621 data-nosnippet>621</a>            .filter_map(|e| {
-<a href=#622 id=622 data-nosnippet>622</a>                <span class="kw">if let </span>Event::SpriteClicked(index) = e {
-<a href=#623 id=623 data-nosnippet>623</a>                    <span class="prelude-val">Some</span>(
-<a href=#624 id=624 data-nosnippet>624</a>                        i32::try_from(<span class="kw-2">*</span>index)
-<a href=#625 id=625 data-nosnippet>625</a>                            .map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"target index out of bounds"</span>)),
-<a href=#626 id=626 data-nosnippet>626</a>                    )
-<a href=#627 id=627 data-nosnippet>627</a>                } <span class="kw">else </span>{
-<a href=#628 id=628 data-nosnippet>628</a>                    <span class="prelude-val">None
-<a href=#629 id=629 data-nosnippet>629</a>                </span>}
-<a href=#630 id=630 data-nosnippet>630</a>            })
-<a href=#631 id=631 data-nosnippet>631</a>            .collect::&lt;HQResult&lt;<span class="kw">_</span>&gt;&gt;()<span class="question-mark">?</span>;
-<a href=#632 id=632 data-nosnippet>632</a>        <span class="kw">if </span>!sprite_clicked_indices.is_empty() {
-<a href=#633 id=633 data-nosnippet>633</a>            <span class="kw">let </span><span class="kw-2">mut </span>sprite_clicked_func = Function::new([]);
-<a href=#634 id=634 data-nosnippet>634</a>            <span class="kw">let </span>sprite_clicked_instrs: Vec&lt;<span class="kw">_</span>&gt; = sprite_clicked_indices
-<a href=#635 id=635 data-nosnippet>635</a>                .iter()
-<a href=#636 id=636 data-nosnippet>636</a>                .flat_map(|index| {
-<a href=#637 id=637 data-nosnippet>637</a>                    <span class="macro">wasm!</span>[
-<a href=#638 id=638 data-nosnippet>638</a>                        LocalGet(<span class="number">0</span>),
-<a href=#639 id=639 data-nosnippet>639</a>                        I32Const(<span class="kw-2">*</span>index),
-<a href=#640 id=640 data-nosnippet>640</a>                        I32Eq,
-<a href=#641 id=641 data-nosnippet>641</a>                        If(WasmBlockType::Empty),
-<a href=#642 id=642 data-nosnippet>642</a>                        Call(
-<a href=#643 id=643 data-nosnippet>643</a>                            event_funcs[<span class="kw-2">&amp;</span>Event::SpriteClicked(
-<a href=#644 id=644 data-nosnippet>644</a>                                <span class="attr">#[expect(
-<a href=#645 id=645 data-nosnippet>645</a>                                    clippy::unwrap_used,
-<a href=#646 id=646 data-nosnippet>646</a>                                    reason = <span class="string">"guaranteed to succeed because i32 was originally a \
-<a href=#647 id=647 data-nosnippet>647</a>                                              u32"
-<a href=#648 id=648 data-nosnippet>648</a>                                </span>)]
-<a href=#649 id=649 data-nosnippet>649</a>                                </span>(<span class="kw-2">*</span>index).try_into().unwrap()
-<a href=#650 id=650 data-nosnippet>650</a>                            )]
-<a href=#651 id=651 data-nosnippet>651</a>                        ),
-<a href=#652 id=652 data-nosnippet>652</a>                        Return,
-<a href=#653 id=653 data-nosnippet>653</a>                        End,
-<a href=#654 id=654 data-nosnippet>654</a>                    ]
-<a href=#655 id=655 data-nosnippet>655</a>                })
-<a href=#656 id=656 data-nosnippet>656</a>                .chain(<span class="macro">wasm!</span>[End])
-<a href=#657 id=657 data-nosnippet>657</a>                .collect();
-<a href=#658 id=658 data-nosnippet>658</a>            <span class="kw">for </span>instruction <span class="kw">in </span>sprite_clicked_instrs {
-<a href=#659 id=659 data-nosnippet>659</a>                <span class="kw">for </span>real_instruction <span class="kw">in </span>instruction.eval(
-<a href=#660 id=660 data-nosnippet>660</a>                    <span class="kw-2">&amp;</span><span class="self">self</span>.events,
-<a href=#661 id=661 data-nosnippet>661</a>                    <span class="self">self</span>.registries().types(),
-<a href=#662 id=662 data-nosnippet>662</a>                    <span class="self">self</span>.threads_count_global()<span class="question-mark">?</span>,
-<a href=#663 id=663 data-nosnippet>663</a>                    <span class="self">self</span>.spawn_new_thread_func()<span class="question-mark">?</span>,
-<a href=#664 id=664 data-nosnippet>664</a>                    <span class="self">self</span>.spawn_thread_in_stack_func()<span class="question-mark">?</span>,
-<a href=#665 id=665 data-nosnippet>665</a>                    <span class="self">self</span>.imported_func_count()<span class="question-mark">?</span>,
-<a href=#666 id=666 data-nosnippet>666</a>                    static_func_count,
-<a href=#667 id=667 data-nosnippet>667</a>                    <span class="self">self</span>.imported_global_count()<span class="question-mark">?</span>,
-<a href=#668 id=668 data-nosnippet>668</a>                    <span class="self">self</span>.steps(),
-<a href=#669 id=669 data-nosnippet>669</a>                )<span class="question-mark">? </span>{
-<a href=#670 id=670 data-nosnippet>670</a>                    sprite_clicked_func.instruction(<span class="kw-2">&amp;</span>real_instruction);
-<a href=#671 id=671 data-nosnippet>671</a>                }
-<a href=#672 id=672 data-nosnippet>672</a>            }
-<a href=#673 id=673 data-nosnippet>673</a>            funcs.function(
-<a href=#674 id=674 data-nosnippet>674</a>                <span class="self">self</span>.registries()
-<a href=#675 id=675 data-nosnippet>675</a>                    .types()
-<a href=#676 id=676 data-nosnippet>676</a>                    .function(<span class="macro">vec!</span>[ValType::I32], <span class="macro">vec!</span>[])<span class="question-mark">?</span>,
-<a href=#677 id=677 data-nosnippet>677</a>            );
-<a href=#678 id=678 data-nosnippet>678</a>            codes.function(<span class="kw-2">&amp;</span>sprite_clicked_func);
-<a href=#679 id=679 data-nosnippet>679</a>            exports.export(
-<a href=#680 id=680 data-nosnippet>680</a>                <span class="string">"trigger_sprite_clicked"</span>,
-<a href=#681 id=681 data-nosnippet>681</a>                ExportKind::Func,
-<a href=#682 id=682 data-nosnippet>682</a>                <span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ funcs.len() - <span class="number">1</span>,
-<a href=#683 id=683 data-nosnippet>683</a>            );
-<a href=#684 id=684 data-nosnippet>684</a>        }
-<a href=#685 id=685 data-nosnippet>685</a>
-<a href=#686 id=686 data-nosnippet>686</a>        <span class="prelude-val">Ok</span>(())
-<a href=#687 id=687 data-nosnippet>687</a>    }
-<a href=#688 id=688 data-nosnippet>688</a>
-<a href=#689 id=689 data-nosnippet>689</a>    <span class="kw">pub fn </span>from_ir(
-<a href=#690 id=690 data-nosnippet>690</a>        ir_project: <span class="kw-2">&amp;</span>Rc&lt;IrProject&gt;,
-<a href=#691 id=691 data-nosnippet>691</a>        _ssa_token: <span class="kw">crate</span>::optimisation::SSAToken,
-<a href=#692 id=692 data-nosnippet>692</a>        flags: WasmFlags,
-<a href=#693 id=693 data-nosnippet>693</a>    ) -&gt; HQResult&lt;<span class="self">Self</span>&gt; {
-<a href=#694 id=694 data-nosnippet>694</a>        <span class="kw">let </span>steps = Rc::new(RefCell::new(Vec::new()));
-<a href=#695 id=695 data-nosnippet>695</a>        <span class="kw">let </span>registries = Rc::new(Registries::default());
-<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw">let </span><span class="kw-2">mut </span>events: BTreeMap&lt;Event, Vec&lt;u32&gt;&gt; = BTreeMap::default();
-<a href=#697 id=697 data-nosnippet>697</a>        events.insert(Event::FlagClicked, <span class="macro">vec!</span>[]); <span class="comment">// make sure that `flag_clicked` will be defined
-<a href=#698 id=698 data-nosnippet>698</a>        </span><span class="kw">let </span>costume_names = Rc::new(
-<a href=#699 id=699 data-nosnippet>699</a>            ir_project
-<a href=#700 id=700 data-nosnippet>700</a>                .targets()
-<a href=#701 id=701 data-nosnippet>701</a>                .try_borrow()<span class="question-mark">?
-<a href=#702 id=702 data-nosnippet>702</a>                </span>.values()
-<a href=#703 id=703 data-nosnippet>703</a>                .map(|target| {
-<a href=#704 id=704 data-nosnippet>704</a>                    target
-<a href=#705 id=705 data-nosnippet>705</a>                        .costumes()
-<a href=#706 id=706 data-nosnippet>706</a>                        .iter()
-<a href=#707 id=707 data-nosnippet>707</a>                        .map(|costume| costume.name.clone())
-<a href=#708 id=708 data-nosnippet>708</a>                        .collect()
-<a href=#709 id=709 data-nosnippet>709</a>                })
-<a href=#710 id=710 data-nosnippet>710</a>                .collect(),
-<a href=#711 id=711 data-nosnippet>711</a>        );
-<a href=#712 id=712 data-nosnippet>712</a>        <span class="kw">let </span>initial_layers: Box&lt;[u32]&gt; = ir_project
-<a href=#713 id=713 data-nosnippet>713</a>            .targets()
-<a href=#714 id=714 data-nosnippet>714</a>            .try_borrow()<span class="question-mark">?
-<a href=#715 id=715 data-nosnippet>715</a>            </span>.values()
-<a href=#716 id=716 data-nosnippet>716</a>            .map(|target| target.initial_layer())
-<a href=#717 id=717 data-nosnippet>717</a>            .collect();
-<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">for </span>(i, step) <span class="kw">in </span>ir_project.steps().try_borrow()<span class="question-mark">?</span>.iter().enumerate() {
-<a href=#719 id=719 data-nosnippet>719</a>            <span class="macro">crate::log!</span>(<span class="string">"compiling step {i}"</span>);
-<a href=#720 id=720 data-nosnippet>720</a>            StepFunc::compile_step(
-<a href=#721 id=721 data-nosnippet>721</a>                step,
-<a href=#722 id=722 data-nosnippet>722</a>                StepIndex(i),
-<a href=#723 id=723 data-nosnippet>723</a>                <span class="kw-2">&amp;</span>steps,
-<a href=#724 id=724 data-nosnippet>724</a>                Rc::clone(<span class="kw-2">&amp;</span>registries),
-<a href=#725 id=725 data-nosnippet>725</a>                flags,
-<a href=#726 id=726 data-nosnippet>726</a>                Rc::clone(<span class="kw-2">&amp;</span>costume_names),
-<a href=#727 id=727 data-nosnippet>727</a>                initial_layers.clone(),
-<a href=#728 id=728 data-nosnippet>728</a>            )<span class="question-mark">?</span>;
-<a href=#729 id=729 data-nosnippet>729</a>        }
-<a href=#730 id=730 data-nosnippet>730</a>        <span class="comment">// add thread event handlers for them
-<a href=#731 id=731 data-nosnippet>731</a>        </span><span class="kw">for </span>thread <span class="kw">in </span>ir_project.threads().try_borrow()<span class="question-mark">?</span>.iter() {
-<a href=#732 id=732 data-nosnippet>732</a>            events.entry(thread.event().clone()).or_default().push(
-<a href=#733 id=733 data-nosnippet>733</a>                u32::try_from(thread.first_step().<span class="number">0</span>)
-<a href=#734 id=734 data-nosnippet>734</a>                    .map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"step func index out of bounds"</span>))<span class="question-mark">?</span>,
-<a href=#735 id=735 data-nosnippet>735</a>            );
-<a href=#736 id=736 data-nosnippet>736</a>        }
-<a href=#737 id=737 data-nosnippet>737</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
-<a href=#738 id=738 data-nosnippet>738</a>            flags,
-<a href=#739 id=739 data-nosnippet>739</a>            steps,
-<a href=#740 id=740 data-nosnippet>740</a>            events,
-<a href=#741 id=741 data-nosnippet>741</a>            registries,
-<a href=#742 id=742 data-nosnippet>742</a>            environment: ExternalEnvironment::WebBrowser,
-<a href=#743 id=743 data-nosnippet>743</a>            target_names: ir_project.targets().try_borrow()<span class="question-mark">?</span>.keys().cloned().collect(),
-<a href=#744 id=744 data-nosnippet>744</a>            costume_names,
-<a href=#745 id=745 data-nosnippet>745</a>            initial_layers,
-<a href=#746 id=746 data-nosnippet>746</a>        })
-<a href=#747 id=747 data-nosnippet>747</a>    }
-<a href=#748 id=748 data-nosnippet>748</a>}
-<a href=#749 id=749 data-nosnippet>749</a>
-<a href=#750 id=750 data-nosnippet>750</a><span class="attr">#[wasm_bindgen]
-<a href=#751 id=751 data-nosnippet>751</a>#[derive(Clone)]
-<a href=#752 id=752 data-nosnippet>752</a></span><span class="kw">pub struct </span>FinishedWasm {
-<a href=#753 id=753 data-nosnippet>753</a>    <span class="attr">#[wasm_bindgen(getter_with_clone)]
-<a href=#754 id=754 data-nosnippet>754</a>    </span><span class="kw">pub </span>wasm_bytes: Box&lt;[u8]&gt;,
-<a href=#755 id=755 data-nosnippet>755</a>    <span class="attr">#[wasm_bindgen(getter_with_clone)]
-<a href=#756 id=756 data-nosnippet>756</a>    </span><span class="kw">pub </span>target_names: Vec&lt;String&gt;,
-<a href=#757 id=757 data-nosnippet>757</a>    <span class="attr">#[wasm_bindgen(getter_with_clone)]
-<a href=#758 id=758 data-nosnippet>758</a>    </span><span class="kw">pub </span>strings: Vec&lt;String&gt;,
-<a href=#759 id=759 data-nosnippet>759</a>}
-<a href=#760 id=760 data-nosnippet>760</a>
-<a href=#761 id=761 data-nosnippet>761</a><span class="attr">#[cfg(test)]
-<a href=#762 id=762 data-nosnippet>762</a></span><span class="kw">mod </span>tests {
-<a href=#763 id=763 data-nosnippet>763</a>    <span class="kw">use super</span>::{Registries, WasmProject};
-<a href=#764 id=764 data-nosnippet>764</a>    <span class="kw">use </span><span class="kw">crate</span>::prelude::<span class="kw-2">*</span>;
-<a href=#765 id=765 data-nosnippet>765</a>    <span class="kw">use </span><span class="kw">crate</span>::wasm::flags::all_wasm_features;
-<a href=#766 id=766 data-nosnippet>766</a>    <span class="kw">use </span><span class="kw">crate</span>::wasm::{ExternalEnvironment, WasmFlags};
-<a href=#767 id=767 data-nosnippet>767</a>
-<a href=#768 id=768 data-nosnippet>768</a>    <span class="attr">#[test]
-<a href=#769 id=769 data-nosnippet>769</a>    </span><span class="kw">fn </span>empty_project_is_valid_wasm() {
-<a href=#770 id=770 data-nosnippet>770</a>        <span class="kw">let </span>registries = Rc::new(Registries::default());
-<a href=#771 id=771 data-nosnippet>771</a>        <span class="kw">let </span>steps = Rc::new(RefCell::new(Vec::new()));
-<a href=#772 id=772 data-nosnippet>772</a>        <span class="kw">let </span>project = WasmProject {
-<a href=#773 id=773 data-nosnippet>773</a>            flags: WasmFlags::new(all_wasm_features()),
-<a href=#774 id=774 data-nosnippet>774</a>            steps,
-<a href=#775 id=775 data-nosnippet>775</a>            events: BTreeMap::new(),
-<a href=#776 id=776 data-nosnippet>776</a>            environment: ExternalEnvironment::WebBrowser,
-<a href=#777 id=777 data-nosnippet>777</a>            registries,
-<a href=#778 id=778 data-nosnippet>778</a>            target_names: <span class="macro">vec!</span>[],
-<a href=#779 id=779 data-nosnippet>779</a>            costume_names: Rc::new(<span class="macro">vec!</span>[]),
-<a href=#780 id=780 data-nosnippet>780</a>            initial_layers: Box::new([<span class="number">0</span>]),
-<a href=#781 id=781 data-nosnippet>781</a>        };
-<a href=#782 id=782 data-nosnippet>782</a>        <span class="kw">let </span>wasm_bytes = project.finish().unwrap().wasm_bytes;
-<a href=#783 id=783 data-nosnippet>783</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = wasmparser::validate(<span class="kw-2">&amp;</span>wasm_bytes) {
-<a href=#784 id=784 data-nosnippet>784</a>            <span class="macro">panic!</span>(
-<a href=#785 id=785 data-nosnippet>785</a>                <span class="string">"wasmparser error: {:?}\nwasm:\n{}"</span>,
-<a href=#786 id=786 data-nosnippet>786</a>                err,
-<a href=#787 id=787 data-nosnippet>787</a>                wasmprinter::print_bytes(wasm_bytes).unwrap()
-<a href=#788 id=788 data-nosnippet>788</a>            )
-<a href=#789 id=789 data-nosnippet>789</a>        }
-<a href=#790 id=790 data-nosnippet>790</a>    }
-<a href=#791 id=791 data-nosnippet>791</a>}
+<a href=#514 id=514 data-nosnippet>514</a>                        <span class="comment">// TODO: some/all(?) events need to trigger for all clones, not just the base target
+<a href=#515 id=515 data-nosnippet>515</a>                        </span>steps
+<a href=#516 id=516 data-nosnippet>516</a>                            .try_borrow()<span class="question-mark">?
+<a href=#517 id=517 data-nosnippet>517</a>                            </span>.get(i <span class="kw">as </span>usize)
+<a href=#518 id=518 data-nosnippet>518</a>                            .ok_or_else(|| <span class="macro">make_hq_bug!</span>(<span class="string">"step index out of bounds"</span>))<span class="question-mark">?
+<a href=#519 id=519 data-nosnippet>519</a>                            </span>.target_index() <span class="kw">as </span>i32
+<a href=#520 id=520 data-nosnippet>520</a>                    ),
+<a href=#521 id=521 data-nosnippet>521</a>                    RefFunc(i + <span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ static_func_count),
+<a href=#522 id=522 data-nosnippet>522</a>                    RefNull(HeapType::Abstract {
+<a href=#523 id=523 data-nosnippet>523</a>                        shared: <span class="bool-val">false</span>,
+<a href=#524 id=524 data-nosnippet>524</a>                        ty: AbstractHeapType::Struct
+<a href=#525 id=525 data-nosnippet>525</a>                    }),
+<a href=#526 id=526 data-nosnippet>526</a>                    #StaticFunctionCall(spawn_new_thread),
+<a href=#527 id=527 data-nosnippet>527</a>                    Drop,
+<a href=#528 id=528 data-nosnippet>528</a>                ])
+<a href=#529 id=529 data-nosnippet>529</a>            })
+<a href=#530 id=530 data-nosnippet>530</a>            .flatten_ok()
+<a href=#531 id=531 data-nosnippet>531</a>            .collect::&lt;HQResult&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;&gt;()<span class="question-mark">?</span>;
+<a href=#532 id=532 data-nosnippet>532</a>
+<a href=#533 id=533 data-nosnippet>533</a>        <span class="kw">for </span>instruction <span class="kw">in </span>instrs {
+<a href=#534 id=534 data-nosnippet>534</a>            <span class="kw">for </span>real_instruction <span class="kw">in </span>instruction.eval(
+<a href=#535 id=535 data-nosnippet>535</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.events,
+<a href=#536 id=536 data-nosnippet>536</a>                <span class="self">self</span>.registries().types(),
+<a href=#537 id=537 data-nosnippet>537</a>                <span class="self">self</span>.threads_count_global()<span class="question-mark">?</span>,
+<a href=#538 id=538 data-nosnippet>538</a>                <span class="self">self</span>.spawn_new_thread_func()<span class="question-mark">?</span>,
+<a href=#539 id=539 data-nosnippet>539</a>                <span class="self">self</span>.spawn_thread_in_stack_func()<span class="question-mark">?</span>,
+<a href=#540 id=540 data-nosnippet>540</a>                <span class="self">self</span>.imported_func_count()<span class="question-mark">?</span>,
+<a href=#541 id=541 data-nosnippet>541</a>                static_func_count,
+<a href=#542 id=542 data-nosnippet>542</a>                <span class="self">self</span>.imported_global_count()<span class="question-mark">?</span>,
+<a href=#543 id=543 data-nosnippet>543</a>                <span class="self">self</span>.steps(),
+<a href=#544 id=544 data-nosnippet>544</a>            )<span class="question-mark">? </span>{
+<a href=#545 id=545 data-nosnippet>545</a>                func.instruction(<span class="kw-2">&amp;</span>real_instruction);
+<a href=#546 id=546 data-nosnippet>546</a>            }
+<a href=#547 id=547 data-nosnippet>547</a>        }
+<a href=#548 id=548 data-nosnippet>548</a>        <span class="kw">for </span>instruction <span class="kw">in </span><span class="macro">wasm!</span>[
+<a href=#549 id=549 data-nosnippet>549</a>            #LazyGlobalGet(threads_count),
+<a href=#550 id=550 data-nosnippet>550</a>            I32Const(
+<a href=#551 id=551 data-nosnippet>551</a>                i32::try_from(indices.len())
+<a href=#552 id=552 data-nosnippet>552</a>                    .map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"indices len out of bounds"</span>))<span class="question-mark">?
+<a href=#553 id=553 data-nosnippet>553</a>            </span>),
+<a href=#554 id=554 data-nosnippet>554</a>            I32Add,
+<a href=#555 id=555 data-nosnippet>555</a>            #LazyGlobalSet(threads_count)
+<a href=#556 id=556 data-nosnippet>556</a>        ] {
+<a href=#557 id=557 data-nosnippet>557</a>            <span class="kw">for </span>real_instruction <span class="kw">in </span>instruction.eval(
+<a href=#558 id=558 data-nosnippet>558</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.events,
+<a href=#559 id=559 data-nosnippet>559</a>                <span class="self">self</span>.registries().types(),
+<a href=#560 id=560 data-nosnippet>560</a>                <span class="self">self</span>.threads_count_global()<span class="question-mark">?</span>,
+<a href=#561 id=561 data-nosnippet>561</a>                <span class="self">self</span>.spawn_new_thread_func()<span class="question-mark">?</span>,
+<a href=#562 id=562 data-nosnippet>562</a>                <span class="self">self</span>.spawn_thread_in_stack_func()<span class="question-mark">?</span>,
+<a href=#563 id=563 data-nosnippet>563</a>                <span class="self">self</span>.imported_func_count()<span class="question-mark">?</span>,
+<a href=#564 id=564 data-nosnippet>564</a>                static_func_count,
+<a href=#565 id=565 data-nosnippet>565</a>                <span class="self">self</span>.imported_global_count()<span class="question-mark">?</span>,
+<a href=#566 id=566 data-nosnippet>566</a>                <span class="self">self</span>.steps(),
+<a href=#567 id=567 data-nosnippet>567</a>            )<span class="question-mark">? </span>{
+<a href=#568 id=568 data-nosnippet>568</a>                func.instruction(<span class="kw-2">&amp;</span>real_instruction);
+<a href=#569 id=569 data-nosnippet>569</a>            }
+<a href=#570 id=570 data-nosnippet>570</a>        }
+<a href=#571 id=571 data-nosnippet>571</a>        func.instruction(<span class="kw-2">&amp;</span>Instruction::End);
+<a href=#572 id=572 data-nosnippet>572</a>
+<a href=#573 id=573 data-nosnippet>573</a>        funcs.function(<span class="self">self</span>.registries().types().function(<span class="macro">vec!</span>[], <span class="macro">vec!</span>[])<span class="question-mark">?</span>);
+<a href=#574 id=574 data-nosnippet>574</a>        codes.function(<span class="kw-2">&amp;</span>func);
+<a href=#575 id=575 data-nosnippet>575</a>        exports.export(
+<a href=#576 id=576 data-nosnippet>576</a>            <span class="kw-2">&amp;</span>export_name,
+<a href=#577 id=577 data-nosnippet>577</a>            ExportKind::Func,
+<a href=#578 id=578 data-nosnippet>578</a>            <span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ funcs.len() - <span class="number">1</span>,
+<a href=#579 id=579 data-nosnippet>579</a>        );
+<a href=#580 id=580 data-nosnippet>580</a>
+<a href=#581 id=581 data-nosnippet>581</a>        <span class="prelude-val">Ok</span>(<span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ funcs.len() - <span class="number">1</span>)
+<a href=#582 id=582 data-nosnippet>582</a>    }
+<a href=#583 id=583 data-nosnippet>583</a>
+<a href=#584 id=584 data-nosnippet>584</a>    <span class="kw">fn </span>finish_events(
+<a href=#585 id=585 data-nosnippet>585</a>        <span class="kw-2">&amp;</span><span class="self">self</span>,
+<a href=#586 id=586 data-nosnippet>586</a>        funcs: <span class="kw-2">&amp;mut </span>FunctionSection,
+<a href=#587 id=587 data-nosnippet>587</a>        codes: <span class="kw-2">&amp;mut </span>CodeSection,
+<a href=#588 id=588 data-nosnippet>588</a>        exports: <span class="kw-2">&amp;mut </span>ExportSection,
+<a href=#589 id=589 data-nosnippet>589</a>        static_func_count: u32,
+<a href=#590 id=590 data-nosnippet>590</a>        steps: <span class="kw-2">&amp;</span>Rc&lt;RefCell&lt;Vec&lt;StepFunc&gt;&gt;&gt;,
+<a href=#591 id=591 data-nosnippet>591</a>    ) -&gt; HQResult&lt;()&gt; {
+<a href=#592 id=592 data-nosnippet>592</a>        <span class="kw">let </span>event_funcs = <span class="self">self
+<a href=#593 id=593 data-nosnippet>593</a>            </span>.events
+<a href=#594 id=594 data-nosnippet>594</a>            .iter()
+<a href=#595 id=595 data-nosnippet>595</a>            .map(|(event, indices)| {
+<a href=#596 id=596 data-nosnippet>596</a>                <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>((
+<a href=#597 id=597 data-nosnippet>597</a>                    event,
+<a href=#598 id=598 data-nosnippet>598</a>                    <span class="self">self</span>.finish_event(
+<a href=#599 id=599 data-nosnippet>599</a>                        <span class="kw">match </span>event {
+<a href=#600 id=600 data-nosnippet>600</a>                            Event::FlagClicked =&gt; <span class="string">"flag_clicked"</span>.into(),
+<a href=#601 id=601 data-nosnippet>601</a>                            Event::Broadcast(<span class="kw">_</span>) =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>), <span class="comment">// broadcasts handled in the sender blocks
+<a href=#602 id=602 data-nosnippet>602</a>                            </span>Event::SpriteClicked(index) =&gt; {
+<a href=#603 id=603 data-nosnippet>603</a>                                <span class="macro">format!</span>(<span class="string">"spriteClicked{index}"</span>).into_boxed_str()
+<a href=#604 id=604 data-nosnippet>604</a>                            }
+<a href=#605 id=605 data-nosnippet>605</a>                        },
+<a href=#606 id=606 data-nosnippet>606</a>                        indices,
+<a href=#607 id=607 data-nosnippet>607</a>                        funcs,
+<a href=#608 id=608 data-nosnippet>608</a>                        codes,
+<a href=#609 id=609 data-nosnippet>609</a>                        exports,
+<a href=#610 id=610 data-nosnippet>610</a>                        static_func_count,
+<a href=#611 id=611 data-nosnippet>611</a>                        steps,
+<a href=#612 id=612 data-nosnippet>612</a>                    )<span class="question-mark">?</span>,
+<a href=#613 id=613 data-nosnippet>613</a>                )))
+<a href=#614 id=614 data-nosnippet>614</a>            })
+<a href=#615 id=615 data-nosnippet>615</a>            .collect::&lt;HQResult&lt;Box&lt;[<span class="kw">_</span>]&gt;&gt;&gt;()<span class="question-mark">?
+<a href=#616 id=616 data-nosnippet>616</a>            </span>.into_iter()
+<a href=#617 id=617 data-nosnippet>617</a>            .flatten()
+<a href=#618 id=618 data-nosnippet>618</a>            .collect::&lt;BTreeMap&lt;<span class="kw">_</span>, <span class="kw">_</span>&gt;&gt;();
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="kw">let </span>sprite_clicked_indices: Box&lt;[i32]&gt; = <span class="self">self
+<a href=#620 id=620 data-nosnippet>620</a>            </span>.events
+<a href=#621 id=621 data-nosnippet>621</a>            .keys()
+<a href=#622 id=622 data-nosnippet>622</a>            .filter_map(|e| {
+<a href=#623 id=623 data-nosnippet>623</a>                <span class="kw">if let </span>Event::SpriteClicked(index) = e {
+<a href=#624 id=624 data-nosnippet>624</a>                    <span class="prelude-val">Some</span>(
+<a href=#625 id=625 data-nosnippet>625</a>                        i32::try_from(<span class="kw-2">*</span>index)
+<a href=#626 id=626 data-nosnippet>626</a>                            .map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"target index out of bounds"</span>)),
+<a href=#627 id=627 data-nosnippet>627</a>                    )
+<a href=#628 id=628 data-nosnippet>628</a>                } <span class="kw">else </span>{
+<a href=#629 id=629 data-nosnippet>629</a>                    <span class="prelude-val">None
+<a href=#630 id=630 data-nosnippet>630</a>                </span>}
+<a href=#631 id=631 data-nosnippet>631</a>            })
+<a href=#632 id=632 data-nosnippet>632</a>            .collect::&lt;HQResult&lt;<span class="kw">_</span>&gt;&gt;()<span class="question-mark">?</span>;
+<a href=#633 id=633 data-nosnippet>633</a>        <span class="kw">if </span>!sprite_clicked_indices.is_empty() {
+<a href=#634 id=634 data-nosnippet>634</a>            <span class="kw">let </span><span class="kw-2">mut </span>sprite_clicked_func = Function::new([]);
+<a href=#635 id=635 data-nosnippet>635</a>            <span class="kw">let </span>sprite_clicked_instrs: Vec&lt;<span class="kw">_</span>&gt; = sprite_clicked_indices
+<a href=#636 id=636 data-nosnippet>636</a>                .iter()
+<a href=#637 id=637 data-nosnippet>637</a>                .flat_map(|index| {
+<a href=#638 id=638 data-nosnippet>638</a>                    <span class="macro">wasm!</span>[
+<a href=#639 id=639 data-nosnippet>639</a>                        LocalGet(<span class="number">0</span>),
+<a href=#640 id=640 data-nosnippet>640</a>                        I32Const(<span class="kw-2">*</span>index),
+<a href=#641 id=641 data-nosnippet>641</a>                        I32Eq,
+<a href=#642 id=642 data-nosnippet>642</a>                        If(WasmBlockType::Empty),
+<a href=#643 id=643 data-nosnippet>643</a>                        Call(
+<a href=#644 id=644 data-nosnippet>644</a>                            event_funcs[<span class="kw-2">&amp;</span>Event::SpriteClicked(
+<a href=#645 id=645 data-nosnippet>645</a>                                <span class="attr">#[expect(
+<a href=#646 id=646 data-nosnippet>646</a>                                    clippy::unwrap_used,
+<a href=#647 id=647 data-nosnippet>647</a>                                    reason = <span class="string">"guaranteed to succeed because i32 was originally a \
+<a href=#648 id=648 data-nosnippet>648</a>                                              u32"
+<a href=#649 id=649 data-nosnippet>649</a>                                </span>)]
+<a href=#650 id=650 data-nosnippet>650</a>                                </span>(<span class="kw-2">*</span>index).try_into().unwrap()
+<a href=#651 id=651 data-nosnippet>651</a>                            )]
+<a href=#652 id=652 data-nosnippet>652</a>                        ),
+<a href=#653 id=653 data-nosnippet>653</a>                        Return,
+<a href=#654 id=654 data-nosnippet>654</a>                        End,
+<a href=#655 id=655 data-nosnippet>655</a>                    ]
+<a href=#656 id=656 data-nosnippet>656</a>                })
+<a href=#657 id=657 data-nosnippet>657</a>                .chain(<span class="macro">wasm!</span>[End])
+<a href=#658 id=658 data-nosnippet>658</a>                .collect();
+<a href=#659 id=659 data-nosnippet>659</a>            <span class="kw">for </span>instruction <span class="kw">in </span>sprite_clicked_instrs {
+<a href=#660 id=660 data-nosnippet>660</a>                <span class="kw">for </span>real_instruction <span class="kw">in </span>instruction.eval(
+<a href=#661 id=661 data-nosnippet>661</a>                    <span class="kw-2">&amp;</span><span class="self">self</span>.events,
+<a href=#662 id=662 data-nosnippet>662</a>                    <span class="self">self</span>.registries().types(),
+<a href=#663 id=663 data-nosnippet>663</a>                    <span class="self">self</span>.threads_count_global()<span class="question-mark">?</span>,
+<a href=#664 id=664 data-nosnippet>664</a>                    <span class="self">self</span>.spawn_new_thread_func()<span class="question-mark">?</span>,
+<a href=#665 id=665 data-nosnippet>665</a>                    <span class="self">self</span>.spawn_thread_in_stack_func()<span class="question-mark">?</span>,
+<a href=#666 id=666 data-nosnippet>666</a>                    <span class="self">self</span>.imported_func_count()<span class="question-mark">?</span>,
+<a href=#667 id=667 data-nosnippet>667</a>                    static_func_count,
+<a href=#668 id=668 data-nosnippet>668</a>                    <span class="self">self</span>.imported_global_count()<span class="question-mark">?</span>,
+<a href=#669 id=669 data-nosnippet>669</a>                    <span class="self">self</span>.steps(),
+<a href=#670 id=670 data-nosnippet>670</a>                )<span class="question-mark">? </span>{
+<a href=#671 id=671 data-nosnippet>671</a>                    sprite_clicked_func.instruction(<span class="kw-2">&amp;</span>real_instruction);
+<a href=#672 id=672 data-nosnippet>672</a>                }
+<a href=#673 id=673 data-nosnippet>673</a>            }
+<a href=#674 id=674 data-nosnippet>674</a>            funcs.function(
+<a href=#675 id=675 data-nosnippet>675</a>                <span class="self">self</span>.registries()
+<a href=#676 id=676 data-nosnippet>676</a>                    .types()
+<a href=#677 id=677 data-nosnippet>677</a>                    .function(<span class="macro">vec!</span>[ValType::I32], <span class="macro">vec!</span>[])<span class="question-mark">?</span>,
+<a href=#678 id=678 data-nosnippet>678</a>            );
+<a href=#679 id=679 data-nosnippet>679</a>            codes.function(<span class="kw-2">&amp;</span>sprite_clicked_func);
+<a href=#680 id=680 data-nosnippet>680</a>            exports.export(
+<a href=#681 id=681 data-nosnippet>681</a>                <span class="string">"trigger_sprite_clicked"</span>,
+<a href=#682 id=682 data-nosnippet>682</a>                ExportKind::Func,
+<a href=#683 id=683 data-nosnippet>683</a>                <span class="self">self</span>.imported_func_count()<span class="question-mark">? </span>+ funcs.len() - <span class="number">1</span>,
+<a href=#684 id=684 data-nosnippet>684</a>            );
+<a href=#685 id=685 data-nosnippet>685</a>        }
+<a href=#686 id=686 data-nosnippet>686</a>
+<a href=#687 id=687 data-nosnippet>687</a>        <span class="prelude-val">Ok</span>(())
+<a href=#688 id=688 data-nosnippet>688</a>    }
+<a href=#689 id=689 data-nosnippet>689</a>
+<a href=#690 id=690 data-nosnippet>690</a>    <span class="kw">pub fn </span>from_ir(
+<a href=#691 id=691 data-nosnippet>691</a>        ir_project: <span class="kw-2">&amp;</span>Rc&lt;IrProject&gt;,
+<a href=#692 id=692 data-nosnippet>692</a>        _ssa_token: <span class="kw">crate</span>::optimisation::SSAToken,
+<a href=#693 id=693 data-nosnippet>693</a>        flags: WasmFlags,
+<a href=#694 id=694 data-nosnippet>694</a>    ) -&gt; HQResult&lt;<span class="self">Self</span>&gt; {
+<a href=#695 id=695 data-nosnippet>695</a>        <span class="kw">let </span>steps = Rc::new(RefCell::new(Vec::new()));
+<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw">let </span>registries = Rc::new(Registries::default());
+<a href=#697 id=697 data-nosnippet>697</a>        <span class="kw">let </span><span class="kw-2">mut </span>events: BTreeMap&lt;Event, Vec&lt;u32&gt;&gt; = BTreeMap::default();
+<a href=#698 id=698 data-nosnippet>698</a>        events.insert(Event::FlagClicked, <span class="macro">vec!</span>[]); <span class="comment">// make sure that `flag_clicked` will be defined
+<a href=#699 id=699 data-nosnippet>699</a>        </span><span class="kw">let </span>costume_names = Rc::new(
+<a href=#700 id=700 data-nosnippet>700</a>            ir_project
+<a href=#701 id=701 data-nosnippet>701</a>                .targets()
+<a href=#702 id=702 data-nosnippet>702</a>                .try_borrow()<span class="question-mark">?
+<a href=#703 id=703 data-nosnippet>703</a>                </span>.values()
+<a href=#704 id=704 data-nosnippet>704</a>                .map(|target| {
+<a href=#705 id=705 data-nosnippet>705</a>                    target
+<a href=#706 id=706 data-nosnippet>706</a>                        .costumes()
+<a href=#707 id=707 data-nosnippet>707</a>                        .iter()
+<a href=#708 id=708 data-nosnippet>708</a>                        .map(|costume| costume.name.clone())
+<a href=#709 id=709 data-nosnippet>709</a>                        .collect()
+<a href=#710 id=710 data-nosnippet>710</a>                })
+<a href=#711 id=711 data-nosnippet>711</a>                .collect(),
+<a href=#712 id=712 data-nosnippet>712</a>        );
+<a href=#713 id=713 data-nosnippet>713</a>        <span class="kw">let </span>initial_layers: Box&lt;[u32]&gt; = ir_project
+<a href=#714 id=714 data-nosnippet>714</a>            .targets()
+<a href=#715 id=715 data-nosnippet>715</a>            .try_borrow()<span class="question-mark">?
+<a href=#716 id=716 data-nosnippet>716</a>            </span>.values()
+<a href=#717 id=717 data-nosnippet>717</a>            .map(|target| target.initial_layer())
+<a href=#718 id=718 data-nosnippet>718</a>            .collect();
+<a href=#719 id=719 data-nosnippet>719</a>        <span class="kw">for </span>(i, step) <span class="kw">in </span>ir_project.steps().try_borrow()<span class="question-mark">?</span>.iter().enumerate() {
+<a href=#720 id=720 data-nosnippet>720</a>            <span class="macro">crate::log!</span>(<span class="string">"compiling step {i}"</span>);
+<a href=#721 id=721 data-nosnippet>721</a>            StepFunc::compile_step(
+<a href=#722 id=722 data-nosnippet>722</a>                step,
+<a href=#723 id=723 data-nosnippet>723</a>                StepIndex(i),
+<a href=#724 id=724 data-nosnippet>724</a>                <span class="kw-2">&amp;</span>steps,
+<a href=#725 id=725 data-nosnippet>725</a>                Rc::clone(<span class="kw-2">&amp;</span>registries),
+<a href=#726 id=726 data-nosnippet>726</a>                flags,
+<a href=#727 id=727 data-nosnippet>727</a>                Rc::clone(<span class="kw-2">&amp;</span>costume_names),
+<a href=#728 id=728 data-nosnippet>728</a>                initial_layers.clone(),
+<a href=#729 id=729 data-nosnippet>729</a>            )<span class="question-mark">?</span>;
+<a href=#730 id=730 data-nosnippet>730</a>        }
+<a href=#731 id=731 data-nosnippet>731</a>        <span class="comment">// add thread event handlers for them
+<a href=#732 id=732 data-nosnippet>732</a>        </span><span class="kw">for </span>thread <span class="kw">in </span>ir_project.threads().try_borrow()<span class="question-mark">?</span>.iter() {
+<a href=#733 id=733 data-nosnippet>733</a>            events.entry(thread.event().clone()).or_default().push(
+<a href=#734 id=734 data-nosnippet>734</a>                u32::try_from(thread.first_step().<span class="number">0</span>)
+<a href=#735 id=735 data-nosnippet>735</a>                    .map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"step func index out of bounds"</span>))<span class="question-mark">?</span>,
+<a href=#736 id=736 data-nosnippet>736</a>            );
+<a href=#737 id=737 data-nosnippet>737</a>        }
+<a href=#738 id=738 data-nosnippet>738</a>        <span class="prelude-val">Ok</span>(<span class="self">Self </span>{
+<a href=#739 id=739 data-nosnippet>739</a>            flags,
+<a href=#740 id=740 data-nosnippet>740</a>            steps,
+<a href=#741 id=741 data-nosnippet>741</a>            events,
+<a href=#742 id=742 data-nosnippet>742</a>            registries,
+<a href=#743 id=743 data-nosnippet>743</a>            environment: ExternalEnvironment::WebBrowser,
+<a href=#744 id=744 data-nosnippet>744</a>            target_names: ir_project.targets().try_borrow()<span class="question-mark">?</span>.keys().cloned().collect(),
+<a href=#745 id=745 data-nosnippet>745</a>            costume_names,
+<a href=#746 id=746 data-nosnippet>746</a>            initial_layers,
+<a href=#747 id=747 data-nosnippet>747</a>        })
+<a href=#748 id=748 data-nosnippet>748</a>    }
+<a href=#749 id=749 data-nosnippet>749</a>}
+<a href=#750 id=750 data-nosnippet>750</a>
+<a href=#751 id=751 data-nosnippet>751</a><span class="attr">#[wasm_bindgen]
+<a href=#752 id=752 data-nosnippet>752</a>#[derive(Clone)]
+<a href=#753 id=753 data-nosnippet>753</a></span><span class="kw">pub struct </span>FinishedWasm {
+<a href=#754 id=754 data-nosnippet>754</a>    <span class="attr">#[wasm_bindgen(getter_with_clone)]
+<a href=#755 id=755 data-nosnippet>755</a>    </span><span class="kw">pub </span>wasm_bytes: Box&lt;[u8]&gt;,
+<a href=#756 id=756 data-nosnippet>756</a>    <span class="attr">#[wasm_bindgen(getter_with_clone)]
+<a href=#757 id=757 data-nosnippet>757</a>    </span><span class="kw">pub </span>target_names: Vec&lt;String&gt;,
+<a href=#758 id=758 data-nosnippet>758</a>    <span class="attr">#[wasm_bindgen(getter_with_clone)]
+<a href=#759 id=759 data-nosnippet>759</a>    </span><span class="kw">pub </span>strings: Vec&lt;String&gt;,
+<a href=#760 id=760 data-nosnippet>760</a>}
+<a href=#761 id=761 data-nosnippet>761</a>
+<a href=#762 id=762 data-nosnippet>762</a><span class="attr">#[cfg(test)]
+<a href=#763 id=763 data-nosnippet>763</a></span><span class="kw">mod </span>tests {
+<a href=#764 id=764 data-nosnippet>764</a>    <span class="kw">use super</span>::{Registries, WasmProject};
+<a href=#765 id=765 data-nosnippet>765</a>    <span class="kw">use </span><span class="kw">crate</span>::prelude::<span class="kw-2">*</span>;
+<a href=#766 id=766 data-nosnippet>766</a>    <span class="kw">use </span><span class="kw">crate</span>::wasm::flags::all_wasm_features;
+<a href=#767 id=767 data-nosnippet>767</a>    <span class="kw">use </span><span class="kw">crate</span>::wasm::{ExternalEnvironment, WasmFlags};
+<a href=#768 id=768 data-nosnippet>768</a>
+<a href=#769 id=769 data-nosnippet>769</a>    <span class="attr">#[test]
+<a href=#770 id=770 data-nosnippet>770</a>    </span><span class="kw">fn </span>empty_project_is_valid_wasm() {
+<a href=#771 id=771 data-nosnippet>771</a>        <span class="kw">let </span>registries = Rc::new(Registries::default());
+<a href=#772 id=772 data-nosnippet>772</a>        <span class="kw">let </span>steps = Rc::new(RefCell::new(Vec::new()));
+<a href=#773 id=773 data-nosnippet>773</a>        <span class="kw">let </span>project = WasmProject {
+<a href=#774 id=774 data-nosnippet>774</a>            flags: WasmFlags::new(all_wasm_features()),
+<a href=#775 id=775 data-nosnippet>775</a>            steps,
+<a href=#776 id=776 data-nosnippet>776</a>            events: BTreeMap::new(),
+<a href=#777 id=777 data-nosnippet>777</a>            environment: ExternalEnvironment::WebBrowser,
+<a href=#778 id=778 data-nosnippet>778</a>            registries,
+<a href=#779 id=779 data-nosnippet>779</a>            target_names: <span class="macro">vec!</span>[],
+<a href=#780 id=780 data-nosnippet>780</a>            costume_names: Rc::new(<span class="macro">vec!</span>[]),
+<a href=#781 id=781 data-nosnippet>781</a>            initial_layers: Box::new([<span class="number">0</span>]),
+<a href=#782 id=782 data-nosnippet>782</a>        };
+<a href=#783 id=783 data-nosnippet>783</a>        <span class="kw">let </span>wasm_bytes = project.finish().unwrap().wasm_bytes;
+<a href=#784 id=784 data-nosnippet>784</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(err) = wasmparser::validate(<span class="kw-2">&amp;</span>wasm_bytes) {
+<a href=#785 id=785 data-nosnippet>785</a>            <span class="macro">panic!</span>(
+<a href=#786 id=786 data-nosnippet>786</a>                <span class="string">"wasmparser error: {:?}\nwasm:\n{}"</span>,
+<a href=#787 id=787 data-nosnippet>787</a>                err,
+<a href=#788 id=788 data-nosnippet>788</a>                wasmprinter::print_bytes(wasm_bytes).unwrap()
+<a href=#789 id=789 data-nosnippet>789</a>            )
+<a href=#790 id=790 data-nosnippet>790</a>        }
+<a href=#791 id=791 data-nosnippet>791</a>    }
+<a href=#792 id=792 data-nosnippet>792</a>}
 </code></pre></div></section></main></body></html>
