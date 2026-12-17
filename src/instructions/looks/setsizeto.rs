@@ -5,10 +5,6 @@ use crate::wasm::{StepTarget, mem_layout};
 
 pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
     let t1 = inputs[0];
-    let ir_target_index: i32 = func
-        .target_index()
-        .try_into()
-        .map_err(|_| make_hq_bug!("target index out of bounds"))?;
     let func_index = func.registries().external_functions().register(
         ("looks", "setsizeto".into()),
         (vec![ValType::F64, ValType::I32], vec![]),
@@ -34,7 +30,7 @@ pub fn wasm(func: &StepFunc, inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstr
             memory_index: 0,
         }),
         LocalGet(local_index),
-        I32Const(ir_target_index),
+        LocalGet(func.params().len() as u32 - 1),
         Call(func_index),
     ];
     func.free_local(local_index)?;

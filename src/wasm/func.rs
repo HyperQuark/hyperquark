@@ -57,6 +57,7 @@ impl Instruction {
                     .map(|i| {
                         HQResult::Ok((
                             i,
+                            // TODO need to broadcast to all clones as well as just the base target
                             steps
                                 .try_borrow()?
                                 .get(i as usize)
