@@ -5,10 +5,6 @@ use super::super::prelude::*;
 use crate::wasm::{StepTarget, mem_layout};
 
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
-    let ir_target_index: i32 = func
-        .target_index()
-        .try_into()
-        .map_err(|_| make_hq_bug!("target index out of bounds"))?;
     let move_func_index = func.registries().external_functions().register(
         ("motion", "gotoxy".into()),
         (vec![ValType::F64, ValType::F64, ValType::I32], vec![]),
@@ -30,125 +26,91 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
             vec![],
         ),
     )?;
-    let StepTarget::Sprite(wasm_target_index) = func.target() else {
+    let StepTarget::Sprite(_) = func.target() else {
         hq_bad_proj!("motion_setx called in stage")
     };
     let x_local = func.local(ValType::F64)?;
     let y_local = func.local(ValType::F64)?;
+    let target_offset_local = func.local(ValType::I32)?;
     func.free_local(x_local)?;
     func.free_local(y_local)?;
     Ok(wasm![
         LocalSet(x_local),
-        I32Const(0),
+        LocalGet(func.params().len() as u32 - 1),
+        I32Const(1),
+        I32Sub,
+        I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+        I32Mul,
+        LocalTee(target_offset_local),
         F64Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::Y)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::Y).into(),
             align: 3,
             memory_index: 0
         }),
         LocalSet(y_local),
-        I32Const(0),
+        LocalGet(target_offset_local),
         I32Load8U(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::PEN_DOWN)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::PEN_DOWN).into(),
             align: 0,
             memory_index: 0
         }),
         If(wasm_encoder::BlockType::Empty),
-        I32Const(0),
+        LocalGet(target_offset_local),
         F64Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::PEN_SIZE)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::PEN_SIZE).into(),
             align: 3,
             memory_index: 0
         }),
-        I32Const(0),
+        LocalGet(target_offset_local),
         F64Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::X)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::X).into(),
             align: 3,
             memory_index: 0
         }),
-        I32Const(0),
+        LocalGet(target_offset_local),
         F64Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::Y)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::Y).into(),
             align: 3,
             memory_index: 0
         }),
         LocalGet(x_local),
         LocalGet(y_local),
-        I32Const(0),
+        LocalGet(target_offset_local),
         F32Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::PEN_COLOR_R)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::PEN_COLOR_R).into(),
             align: 2,
             memory_index: 0
         }),
-        I32Const(0),
+        LocalGet(target_offset_local),
         F32Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::PEN_COLOR_G)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::PEN_COLOR_G).into(),
             align: 2,
             memory_index: 0
         }),
-        I32Const(0),
+        LocalGet(target_offset_local),
         F32Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::PEN_COLOR_B)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::PEN_COLOR_B).into(),
             align: 2,
             memory_index: 0
         }),
-        I32Const(0),
+        LocalGet(target_offset_local),
         F32Load(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::PEN_COLOR_A)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::PEN_COLOR_A).into(),
             align: 2,
             memory_index: 0
         }),
         Call(pen_func_index),
         End,
-        I32Const(0),
+        LocalGet(target_offset_local),
         LocalGet(x_local),
         F64Store(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::X)
-                .into(),
-            align: 3,
-            memory_index: 0,
-        }),
-        I32Const(0),
-        LocalGet(y_local),
-        F64Store(MemArg {
-            offset: (stage_layout::BLOCK_SIZE
-                + wasm_target_index * sprite_layout::BLOCK_SIZE
-                + sprite_layout::Y)
-                .into(),
+            offset: (stage_layout::BLOCK_SIZE + sprite_layout::X).into(),
             align: 3,
             memory_index: 0,
         }),
         LocalGet(x_local),
         LocalGet(y_local),
-        I32Const(ir_target_index),
+        LocalGet(func.params().len() as u32 - 1),
         Call(move_func_index),
     ])
 }

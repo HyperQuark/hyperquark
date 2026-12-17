@@ -227,6 +227,8 @@ pub use test_util::*;
 
 #[cfg(test)]
 mod test_util {
+    use wasm_encoder::ValType;
+
     use crate::instructions::IrOpcode;
     use crate::ir::{IrType, ReturnType, Step, StepContext, Target};
     use crate::prelude::*;
@@ -291,6 +293,7 @@ mod test_util {
             .chain([
                 <TNonNullable<TStackArray>>::ty(registries.types())?,
                 TypeRegistry::STRUCT_REF,
+                ValType::I32,
             ])
             .collect::<Vec<_>>();
         let result = match output_type {
@@ -325,7 +328,9 @@ mod test_util {
 
         proj.steps().borrow_mut().push(step_func);
 
-        let wasm_bytes = proj.finish().unwrap().wasm_bytes;
+        let wasm_bytes = proj.finish()?.wasm_bytes;
+
+        std::fs::write("wasm.wasm", &wasm_bytes).unwrap();
 
         println!("{}", wasmprinter::print_bytes(wasm_bytes.clone()).unwrap());
 
@@ -366,6 +371,7 @@ mod test_util {
             .chain([
                 <TNonNullable<TStackArray>>::ty(registries.types())?,
                 TypeRegistry::STRUCT_REF,
+                ValType::I32,
             ])
             .collect::<Vec<_>>();
         let result = vec![];

@@ -7,8 +7,8 @@ use crate::wasm::registries::StaticFunctionRegistry;
 use crate::wasm::registries::functions::StaticFunctionRegistrar;
 use crate::wasm::registries::functions::dyn_array::{DynArrayGet, DynArrayLen};
 use crate::wasm::registries::types::{
-    TNonNullable, TNullable, TStackArray, TStackStruct, TStepFunc, TTargetThreadArray,
-    TTargetThreadsStruct, TThreadArray, TType,
+    TNonNullable, TNullable, TStackArray, TStackStruct, TStepFunc, TTargetThreadsStruct,
+    TThreadArray, TType,
 };
 
 pub struct Tick;
@@ -21,6 +21,10 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                 StaticFunctionRegistry::registration::<DynArrayGet<TNullable<TStackArray>>>(),
                 StaticFunctionRegistry::registration::<DynArrayLen<TNullable<TStackStruct>>>(),
                 StaticFunctionRegistry::registration::<DynArrayGet<TNullable<TStackStruct>>>(),
+                StaticFunctionRegistry::registration::<DynArrayLen<TNullable<TTargetThreadsStruct>>>(
+                ),
+                StaticFunctionRegistry::registration::<DynArrayGet<TNullable<TTargetThreadsStruct>>>(
+                ),
             ]
         },
         maybe_populate: |proj, static_functions| {
@@ -31,12 +35,13 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
             const LOCAL_THREAD_LIST: u32 = 4;
             const LOCAL_THREAD: u32 = 5;
             const LOCAL_STEP: u32 = 6;
+            const LOCAL_WASM_TARGET_INDEX: u32 = 7;
+            const LOCAL_TARGET_THREADS_STRUCT: u32 = 8;
 
             let types = Rc::clone(proj.registries().types());
 
             let stack_struct_type = types.register_comp::<TStackStruct, _>()?;
             let target_thread_struct_type = types.register_comp::<TTargetThreadsStruct, _>()?;
-            let target_threads_array_type = types.register_comp::<TTargetThreadArray, _>()?;
             let step_func_ty = types.register_comp::<TStepFunc, _>()?;
 
             // this is fine to use here because strings are finished before static funcs,
@@ -55,7 +60,16 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                 export: Some("tick".into()),
                 instructions: Box::from(wasm_const![
                     GlobalGet(threadss_global),
-                    ArrayLen,
+                    Call(
+                        imported_func_count
+                            + static_functions
+                                .get_index_of(&StaticFunctionRegistrar::name::<
+                                    DynArrayLen<TNullable<TTargetThreadsStruct>>,
+                                >())
+                                .ok_or_else(|| make_hq_bug!(
+                                    "static function dependency not registered"
+                                ))? as u32
+                    ),
                     I32Const(1),
                     I32Sub,
                     LocalSet(LOCAL_TARGET_INDEX),
@@ -63,7 +77,18 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     Block(WasmBlockType::Empty),
                     GlobalGet(threadss_global),
                     LocalGet(LOCAL_TARGET_INDEX),
-                    ArrayGet(target_threads_array_type),
+                    Call(
+                        imported_func_count
+                            + static_functions
+                                .get_index_of(&StaticFunctionRegistrar::name::<
+                                    DynArrayGet<TNullable<TTargetThreadsStruct>>,
+                                >())
+                                .ok_or_else(|| make_hq_bug!(
+                                    "static function dependency not registered"
+                                ))? as u32
+                    ),
+                    RefAsNonNull,
+                    LocalTee(LOCAL_TARGET_THREADS_STRUCT),
                     StructGet {
                         struct_type_index: target_thread_struct_type,
                         field_index: 1,
@@ -82,6 +107,12 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     LocalTee(LOCAL_THREADS_NUM),
                     I32Eqz,
                     BrIf(0),
+                    LocalGet(LOCAL_TARGET_THREADS_STRUCT),
+                    StructGet {
+                        struct_type_index: target_thread_struct_type,
+                        field_index: 0,
+                    },
+                    LocalSet(LOCAL_WASM_TARGET_INDEX),
                     I32Const(0),
                     LocalSet(LOCAL_STACK_INDEX),
                     Loop(WasmBlockType::Empty),
@@ -134,6 +165,7 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                         struct_type_index: stack_struct_type,
                         field_index: 1,
                     },
+                    LocalGet(LOCAL_WASM_TARGET_INDEX),
                     LocalGet(LOCAL_STEP),
                     StructGet {
                         struct_type_index: stack_struct_type,
@@ -170,6 +202,8 @@ impl NamedRegistryItem<MaybeStaticFunction> for Tick {
                     <TNonNullable<TThreadArray>>::ty(&types)?,
                     <TNonNullable<TStackArray>>::ty(&types)?,
                     <TNonNullable<TStackStruct>>::ty(&types)?,
+                    ValType::I32,
+                    <TNonNullable<TTargetThreadsStruct>>::ty(&types)?,
                 ]),
             }))
         },

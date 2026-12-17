@@ -1,32 +1,37 @@
 use wasm_encoder::{BlockType, MemArg};
 
 use super::super::prelude::*;
-use crate::wasm::registries::types::{TTargetThreadArray, TTargetThreadsStruct};
+use crate::wasm::registries::functions::static_functions::{
+    DynArrayCopy, DynArrayGet, DynArraySet,
+};
+use crate::wasm::registries::types::{TNullable, TTargetThreadsStruct};
 use crate::wasm::{StepTarget, mem_layout};
 
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
     Ok(match func.target() {
-        StepTarget::Sprite(index) => {
-            let ir_target_index: i32 = func
-                .target_index()
-                .try_into()
-                .map_err(|_| make_hq_bug!("target index out of bounds"))?;
+        StepTarget::Sprite(_) => {
             let func_index = func.registries().external_functions().register(
                 ("looks", "changelayer".into()),
                 (vec![ValType::I32, ValType::I32], vec![]),
             )?;
-            let generic_offset = mem_layout::stage::BLOCK_SIZE + mem_layout::sprite::LAYER;
-            let offset = generic_offset + index * mem_layout::sprite::BLOCK_SIZE;
-            let threadss_global = func.registries().globals().threadss(
-                func.registries().types(),
-                func.costume_names().len() as u32,
-                func.initial_layers(),
-            )?;
-
-            let threadss_array_type = func
+            let base_offset = mem_layout::stage::BLOCK_SIZE + mem_layout::sprite::LAYER;
+            let threadss_global = func
                 .registries()
-                .types()
-                .register_comp::<TTargetThreadArray, _>()?;
+                .globals()
+                .threadss(func.registries().types(), func.costume_names().len() as u32)?;
+
+            let dyn_array_copy = func
+                .registries()
+                .static_functions()
+                .register::<DynArrayCopy<TNullable<TTargetThreadsStruct>>, _>()?;
+            let dyn_array_get = func
+                .registries()
+                .static_functions()
+                .register::<DynArrayGet<TNullable<TTargetThreadsStruct>>, _>()?;
+            let dyn_array_set = func
+                .registries()
+                .static_functions()
+                .register::<DynArraySet<TNullable<TTargetThreadsStruct>>, _>()?;
             let target_threads_struct_type = func
                 .registries()
                 .types()
@@ -47,9 +52,13 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
 
             wasm![
                 LocalTee(change_local),
-                I32Const(0),
+                LocalGet(func.params().len() as u32 - 1),
+                I32Const(1),
+                I32Sub,
+                I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+                I32Mul,
                 I32Load16U(MemArg {
-                    offset: u64::from(offset),
+                    offset: u64::from(base_offset),
                     align: 1,
                     memory_index: 0,
                 }),
@@ -85,7 +94,8 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
                 End,
                 #LazyGlobalGet(threadss_global),
                 LocalGet(current_pos_local),
-                ArrayGet(threadss_array_type),
+                #StaticFunctionCall(dyn_array_get),
+                RefAsNonNull,
                 LocalSet(temp_threads_struct_local),
                 LocalGet(change_local),
                 I32Const(0),
@@ -97,46 +107,43 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
                 If(BlockType::Empty),
                 #LazyGlobalGet(threadss_global),
                 LocalGet(current_pos_local),
-                #LazyGlobalGet(threadss_global),
                 LocalGet(current_pos_local),
                 I32Const(1),
                 I32Add,
                 LocalGet(change_local),
-                ArrayCopy {
-                    array_type_index_dst: threadss_array_type,
-                    array_type_index_src: threadss_array_type
-                },
+                #StaticFunctionCall(dyn_array_copy),
                 Else,
                 #LazyGlobalGet(threadss_global),
                 LocalGet(target_pos_local),
                 I32Const(1),
                 I32Add,
-                #LazyGlobalGet(threadss_global),
                 LocalGet(target_pos_local),
                 I32Const(0),
                 LocalGet(change_local),
                 I32Sub,
-                ArrayCopy {
-                    array_type_index_dst: threadss_array_type,
-                    array_type_index_src: threadss_array_type
-                },
+                #StaticFunctionCall(dyn_array_copy),
                 End,
                 End,
                 #LazyGlobalGet(threadss_global),
                 LocalGet(target_pos_local),
                 LocalGet(temp_threads_struct_local),
-                ArraySet(threadss_array_type),
-                I32Const(0),
+                #StaticFunctionCall(dyn_array_set),
+                LocalGet(func.params().len() as u32 - 1),
+                I32Const(1),
+                I32Sub,
+                I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+                I32Mul,
                 LocalGet(target_pos_local),
                 I32Store16(MemArg {
-                    offset: u64::from(offset),
+                    offset: u64::from(base_offset),
                     align: 1,
                     memory_index: 0,
                 }),
                 Loop(BlockType::Empty),
                 #LazyGlobalGet(threadss_global),
                 LocalGet(current_pos_local),
-                ArrayGet(threadss_array_type),
+                #StaticFunctionCall(dyn_array_get),
+                RefAsNonNull,
                 StructGet {
                     struct_type_index: target_threads_struct_type,
                     field_index: 0,
@@ -147,7 +154,7 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
                 I32Mul,
                 LocalGet(current_pos_local),
                 I32Store16(MemArg {
-                    offset: u64::from(generic_offset),
+                    offset: u64::from(base_offset),
                     align: 1,
                     memory_index: 0,
                 }),
@@ -172,8 +179,9 @@ pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInst
                 BrIf(1),
                 End,
                 End,
-                I32Const(ir_target_index),
-                LocalGet(change_local),Call(func_index),
+                LocalGet(func.params().len() as u32 - 1),
+                LocalGet(change_local),
+                Call(func_index),
             ]
         }
         StepTarget::Stage => wasm![Drop],

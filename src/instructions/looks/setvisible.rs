@@ -4,33 +4,30 @@ use super::super::prelude::*;
 use crate::wasm::{StepTarget, mem_layout};
 
 pub fn wasm(func: &StepFunc, _inputs: Rc<[IrType]>) -> HQResult<Vec<InternalInstruction>> {
-    let ir_target_index: i32 = func
-        .target_index()
-        .try_into()
-        .map_err(|_| make_hq_bug!("target index out of bounds"))?;
     let func_index = func.registries().external_functions().register(
         ("looks", "setvisible".into()),
         (vec![ValType::I32, ValType::I32], vec![]),
     )?;
-    let StepTarget::Sprite(wasm_target_index) = func.target() else {
+    let StepTarget::Sprite(_) = func.target() else {
         hq_bad_proj!("looks_setvisible called in stage")
     };
-    let local_index = func.local(ValType::I32)?;
-    func.free_local(local_index)?;
+    let local_visible = func.local(ValType::I32)?;
+    func.free_local(local_visible)?;
     Ok(wasm![
-        LocalSet(local_index),
-        I32Const(0),
-        LocalGet(local_index),
+        LocalSet(local_visible),
+        LocalGet(func.params().len() as u32 - 1),
+        I32Const(1),
+        I32Sub,
+        I32Const(mem_layout::sprite::BLOCK_SIZE as i32),
+        I32Mul,
+        LocalGet(local_visible),
         I32Store8(MemArg {
-            offset: (mem_layout::stage::BLOCK_SIZE
-                + wasm_target_index * mem_layout::sprite::BLOCK_SIZE
-                + mem_layout::sprite::VISIBLE)
-                .into(),
+            offset: (mem_layout::stage::BLOCK_SIZE + mem_layout::sprite::VISIBLE).into(),
             align: 0,
             memory_index: 0,
         }),
-        LocalGet(local_index),
-        I32Const(ir_target_index),
+        LocalGet(local_visible),
+        LocalGet(func.params().len() as u32 - 1),
         Call(func_index),
     ])
 }

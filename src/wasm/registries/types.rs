@@ -23,6 +23,7 @@ rec_group! {
             {(
                 {TNonNullable{{TStackArray}}},
                 {TNullable{{TStructRef}}},
+                {TI32},
             )},
             {()}
         };
@@ -45,4 +46,4 @@ pub type TThreadArray = TDynArray<TNullable<TStackArray>>;
 pub type TTargetThreadsStruct =
     TStruct<(TMutField<TI32>, (TMutField<TNonNullable<TThreadArray>>, ()))>;
 
-pub type TTargetThreadArray = TArray<TMutField<TNonNullable<TTargetThreadsStruct>>>;
+pub type TTargetThreadArray = TDynArray<TNullable<TTargetThreadsStruct>>;

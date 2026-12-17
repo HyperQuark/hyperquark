@@ -97,13 +97,14 @@ pub fn wasm(
     wasm.extend(wasm![
         StructNew(arg_struct_type),
         LocalSet(arg_struct_local),
-        LocalGet((func.params().len() - 2).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
+        LocalGet((func.params().len() - 3).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         #LazyNonWarpedProcRef(Rc::clone(proc)),
         LocalGet(arg_struct_local),
         #LazyStepRef(*next_step),
         #StaticFunctionCall(spawn_thread_in_stack),
-        LocalGet((func.params().len() - 2).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
+        LocalGet((func.params().len() - 3).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         LocalGet(arg_struct_local),
+        LocalGet((func.params().len() - 1).try_into().map_err(|_| make_hq_bug!("local index out of bounds"))?),
         #LazyNonWarpedProcRef(Rc::clone(proc)),
         ReturnCallRef(func.registries().types().register_comp::<TStepFunc, _>()?)
     ]);
@@ -156,6 +157,7 @@ mod test {
             Box::from([
                 <TNonNullable<TStackArray>>::ty(wasm_proj.registries().types()).unwrap(),
                 crate::wasm::registries::TypeRegistry::STRUCT_REF,
+                ValType::I32,
             ]),
             vec![].into(),
             Rc::clone(&wasm_proj.registries()),

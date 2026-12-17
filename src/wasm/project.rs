@@ -12,7 +12,11 @@ use super::{ExternalEnvironment, Registries};
 use crate::ir::{Event, IrProject, IrType, StepIndex};
 use crate::prelude::*;
 use crate::wasm::registries::functions::static_functions::{
-    SpawnNewThread, SpawnThreadInStack, Tick, UnreachableDbg,
+    DynArrayPush, SpawnNewThread, SpawnThreadInStack, Tick, UnreachableDbg,
+};
+use crate::wasm::registries::types::{
+    ListItem, StructSubTypes, TDynArrayField, TI32, TNullable, TRefType, TTargetThreadArray,
+    TTargetThreadsStruct, TThreadArray, TType,
 };
 use crate::wasm::{StepFunc, StringsTable, WasmFlags, mem_layout};
 
@@ -98,6 +102,105 @@ impl WasmProject {
         }
     }
 
+    fn setup_threadss(&self, start_func: &mut Function) -> HQResult<()> {
+        let registries = self.registries();
+        let types = registries.types();
+        let num_targets = self.costume_names().len() as u32;
+        let threadss_global: u32 = self.threadss_global()?;
+        let target_threads_dyn_array_type = self
+            .registries()
+            .types()
+            .register_comp::<TTargetThreadArray, _>()?;
+        let target_threads_array_type = self
+            .registries()
+            .types()
+            .register_comp::<TDynArrayField<TNullable<TTargetThreadsStruct>>, _>()?;
+
+        let target_threads_struct_type = TTargetThreadsStruct::ty(types)?;
+        let threads_dyn_array_type = types.register_comp::<TThreadArray, _>()?;
+        let threads_array_type = <<<TThreadArray as StructSubTypes>::Fields as ListItem<0>>::Get as TRefType>::HeapType::ty(types)?;
+
+        start_func
+            .instructions()
+            .global_get(threadss_global + self.imported_global_count()?)
+            .struct_get(target_threads_dyn_array_type, 0)
+            .i32_const(0);
+
+        for instruction in (0..num_targets) // stage + sprites
+            .map(|i| {
+                Ok([
+                    Instruction::I32Const(
+                        self.initial_layers()
+                            .iter()
+                            .position(|layer| *layer == i)
+                            .ok_or_else(|| {
+                                make_hq_bug!(
+                                    "couldn't find any sprite with layer {i}. Layers are {:?}",
+                                    self.initial_layers()
+                                )
+                            })? as i32,
+                    ),
+                    Instruction::I32Const(8),
+                    Instruction::ArrayNewDefault(threads_array_type),
+                    Instruction::I32Const(0),
+                    Instruction::StructNew(threads_dyn_array_type),
+                    Instruction::StructNew(target_threads_struct_type),
+                ])
+            })
+            .collect::<HQResult<Box<[_]>>>()?
+            .iter()
+            .flatten()
+        {
+            start_func.instruction(instruction);
+        }
+
+        start_func
+            .instructions()
+            .array_new_fixed(target_threads_array_type, num_targets)
+            .i32_const(0)
+            .i32_const(num_targets as i32)
+            .array_copy(target_threads_array_type, target_threads_array_type)
+            .global_get(threadss_global + self.imported_global_count()?)
+            .i32_const(num_targets as i32)
+            .struct_set(target_threads_dyn_array_type, 1);
+
+        Ok(())
+    }
+
+    pub fn setup_available_clone_slots(&self, start_func: &mut Function) -> HQResult<()> {
+        let registries = self.registries();
+        let types = registries.types();
+        let num_targets = self.costume_names().len() as i32;
+        let available_clone_slots_global = self
+            .registries()
+            .globals()
+            .available_clone_slots::<u32>(types)?;
+        let dyn_array_push = self
+            .registries()
+            .static_functions()
+            .register::<DynArrayPush<TI32>, u32>()?;
+        let imported_func_count = self.imported_func_count()?;
+
+        start_func
+            .instructions()
+            .i32_const(num_targets + 300)
+            .local_set(0)
+            .loop_(WasmBlockType::Empty)
+            .global_get(available_clone_slots_global + self.imported_global_count()?)
+            .local_get(0)
+            .call(imported_func_count + dyn_array_push)
+            .local_get(0)
+            .i32_const(1)
+            .i32_sub()
+            .local_tee(0)
+            .i32_const(num_targets)
+            .i32_ge_s()
+            .br_if(0)
+            .end();
+
+        Ok(())
+    }
+
     pub fn finish(self) -> HQResult<FinishedWasm> {
         let mut module = Module::new();
 
@@ -120,7 +223,7 @@ impl WasmProject {
             page_size_log2: None,
         });
 
-        let mut start_func = Function::new([]);
+        let mut start_func = Function::new([(1, ValType::I32)]);
 
         Rc::unwrap_or_clone(self.registries().tabled_strings().clone()).finish(
             self.registries().strings(),
@@ -137,12 +240,14 @@ impl WasmProject {
             self.imported_global_count()?,
         )?;
 
-        start_func.instruction(&Instruction::End);
-
         self.registries()
             .external_functions()
             .clone()
             .finish(&mut imports, self.registries().types())?;
+
+        self.setup_threadss(&mut start_func)?;
+        self.setup_available_clone_slots(&mut start_func)?;
+        start_func.instruction(&Instruction::End);
 
         self.registries()
             .static_functions()
@@ -379,11 +484,9 @@ impl WasmProject {
         N: TryFrom<usize>,
         <N as TryFrom<usize>>::Error: fmt::Debug,
     {
-        self.registries().globals().threadss(
-            self.registries().types(),
-            self.costume_names().len() as u32,
-            self.initial_layers(),
-        )
+        self.registries()
+            .globals()
+            .threadss(self.registries().types(), self.costume_names().len() as u32)
     }
 
     #[expect(clippy::needless_pass_by_value, reason = "annoying to borrow a box")]
@@ -408,6 +511,7 @@ impl WasmProject {
             .map(|&i| {
                 Ok(wasm![
                     I32Const(
+                        // TODO: some/all(?) events need to trigger for all clones, not just the base target
                         steps
                             .try_borrow()?
                             .get(i as usize)
