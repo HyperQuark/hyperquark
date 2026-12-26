@@ -6,6 +6,8 @@ mod next;
 mod proc_arg;
 mod special;
 
+use core::num::NonZero;
+
 pub use cast::insert_casts;
 use control_flow::{generate_exhaustive_string_comparison, generate_if_else, generate_loop};
 use inputs::inputs;
@@ -18,14 +20,14 @@ use special::from_special_block;
 use super::context::StepContext;
 use super::{IrProject, IrType, RcVar, Step};
 use crate::instructions::{
-    ControlLoopFields, ControlWaitFields, DataAddtolistFields, DataDeletealloflistFields,
-    DataDeleteoflistFields, DataInsertatlistFields, DataItemoflistFields, DataLengthoflistFields,
-    DataListcontentsFields, DataReplaceitemoflistFields, DataSetvariabletoFields,
-    DataTeevariableFields, DataVariableFields, DataVisvariableFields, EventBroadcastAndWaitFields,
-    EventBroadcastFields, HqBooleanFields, HqCastFields, HqFloatFields, HqIntegerFields,
-    HqTextFields, HqYieldFields, IrOpcode, Layer, LooksGotofrontbackFields, LooksSayFields,
-    LooksThinkFields, ProceduresCallNonwarpFields, ProceduresCallWarpFields,
-    SensingAskandwaitFields, YieldMode,
+    ControlCreateCloneFields, ControlLoopFields, ControlWaitFields, CreateCloneTarget,
+    DataAddtolistFields, DataDeletealloflistFields, DataDeleteoflistFields, DataInsertatlistFields,
+    DataItemoflistFields, DataLengthoflistFields, DataListcontentsFields,
+    DataReplaceitemoflistFields, DataSetvariabletoFields, DataTeevariableFields,
+    DataVariableFields, DataVisvariableFields, EventBroadcastAndWaitFields, EventBroadcastFields,
+    HqBooleanFields, HqCastFields, HqFloatFields, HqIntegerFields, HqTextFields, HqYieldFields,
+    IrOpcode, Layer, LooksGotofrontbackFields, LooksSayFields, LooksThinkFields,
+    ProceduresCallNonwarpFields, ProceduresCallWarpFields, SensingAskandwaitFields, YieldMode,
 };
 use crate::prelude::*;
 use crate::sb3::{
@@ -370,6 +372,35 @@ fn block_to_ir(
                 hq_bad_proj!("non-string broadcast name")
             };
             vec![IrOpcode::hq_text(HqTextFields(name))]
+        }
+        BlockOpcode::control_create_clone_of => {
+            let proj = context.project()?;
+            let targets = proj.targets().try_borrow()?;
+            generate_exhaustive_string_comparison(
+                core::iter::once(Box::from("_myself_")).chain(targets.keys().cloned()),
+                |target| {
+                    // TODO: this closure should return a HQResult
+                    IrOpcode::control_create_clone(ControlCreateCloneFields {
+                        clone_target: match &*target {
+                            "_myself_" => CreateCloneTarget::Myself,
+                            name => CreateCloneTarget::Sprite(
+                                NonZero::new(
+                                    targets
+                                        .keys()
+                                        .cloned()
+                                        .position(|key| &*key == name)
+                                        .unwrap() as u32,
+                                )
+                                .unwrap(),
+                            ),
+                        },
+                    })
+                },
+                vec![],
+                context,
+                project,
+                flags,
+            )?
         }
         BlockOpcode::event_broadcast => generate_exhaustive_string_comparison(
             context.project()?.broadcasts().iter().cloned(),

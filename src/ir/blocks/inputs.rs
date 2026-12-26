@@ -81,6 +81,7 @@ fn input_names(block_info: &BlockInfo, context: &StepContext) -> HQResult<Vec<St
             BlockOpcode::event_broadcast | BlockOpcode::event_broadcastandwait => {
                 vec!["BROADCAST_INPUT"]
             }
+            BlockOpcode::control_create_clone_of => vec!["CLONE_TARGET"],
             BlockOpcode::control_wait => vec!["DURATION"],
             BlockOpcode::data_setvariableto
             | BlockOpcode::data_changevariableby
