@@ -377,10 +377,10 @@ fn block_to_ir(
             let proj = context.project()?;
             let targets = proj.targets().try_borrow()?;
             generate_exhaustive_string_comparison(
-                core::iter::once(Box::from("_myself_")).chain(targets.keys().cloned()),
+                core::iter::once(Box::from("_myself_")).chain(targets.keys().skip(1).cloned()),
                 |target| {
                     // TODO: this closure should return a HQResult
-                    IrOpcode::control_create_clone(ControlCreateCloneFields {
+                    Ok(IrOpcode::control_create_clone(ControlCreateCloneFields {
                         clone_target: match &*target {
                             "_myself_" => CreateCloneTarget::Myself,
                             name => CreateCloneTarget::Sprite(
@@ -389,12 +389,22 @@ fn block_to_ir(
                                         .keys()
                                         .cloned()
                                         .position(|key| &*key == name)
-                                        .unwrap() as u32,
+                                        .ok_or_else(|| {
+                                            make_hq_bug!(
+                                                "couldn't find target name in target names \
+                                                 iterator"
+                                            )
+                                        })? as u32,
                                 )
-                                .unwrap(),
+                                .ok_or_else(|| {
+                                    make_hq_bug!(
+                                        "got target with 0 index in clone target exhaustive \
+                                         string match"
+                                    )
+                                })?,
                             ),
                         },
-                    })
+                    }))
                 },
                 vec![],
                 context,
@@ -404,7 +414,7 @@ fn block_to_ir(
         }
         BlockOpcode::event_broadcast => generate_exhaustive_string_comparison(
             context.project()?.broadcasts().iter().cloned(),
-            |broadcast| IrOpcode::event_broadcast(EventBroadcastFields(broadcast)),
+            |broadcast| Ok(IrOpcode::event_broadcast(EventBroadcastFields(broadcast))),
             vec![],
             context,
             project,
@@ -428,11 +438,13 @@ fn block_to_ir(
             generate_exhaustive_string_comparison(
                 context.project()?.broadcasts().iter().cloned(),
                 |broadcast| {
-                    IrOpcode::event_broadcast_and_wait(EventBroadcastAndWaitFields {
-                        broadcast,
-                        poll_step,
-                        next_step,
-                    })
+                    Ok(IrOpcode::event_broadcast_and_wait(
+                        EventBroadcastAndWaitFields {
+                            broadcast,
+                            poll_step,
+                            next_step,
+                        },
+                    ))
                 },
                 vec![IrOpcode::hq_yield(HqYieldFields {
                     mode: YieldMode::Schedule(next_step),

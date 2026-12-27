@@ -394,7 +394,7 @@ pub fn generate_exhaustive_string_comparison<I, S, F>(
 where
     I: IntoIterator<Item = S>,
     S: Into<Box<str>> + Clone,
-    F: Fn(Box<str>) -> IrOpcode,
+    F: Fn(Box<str>) -> HQResult<IrOpcode>,
 {
     let var = RcVar::new(IrType::String, &VarVal::String("".into()), None, flags)?;
     Ok(vec![
@@ -409,7 +409,7 @@ where
     .chain(
         string_source
             .into_iter()
-            .fold(
+            .try_fold(
                 Rc::new(RefCell::new(Step::new(
                     None,
                     context.clone(),
@@ -421,11 +421,11 @@ where
                     let branch_if = Rc::new(RefCell::new(Step::new(
                         None,
                         context.clone(),
-                        vec![instruction(string.clone().into())],
+                        vec![instruction(string.clone().into())?],
                         Weak::clone(project),
                         false,
                     )));
-                    Rc::new(RefCell::new(Step::new(
+                    HQResult::Ok(Rc::new(RefCell::new(Step::new(
                         None,
                         context.clone(),
                         vec![
@@ -442,9 +442,9 @@ where
                         ],
                         Weak::clone(project),
                         false,
-                    )))
+                    ))))
                 },
-            )
+            )?
             .try_borrow()?
             .opcodes()
             .clone(),
