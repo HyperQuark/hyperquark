@@ -737,7 +737,7 @@
 <a href=#598 id=598 data-nosnippet>598</a>                    <span class="self">self</span>.finish_event(
 <a href=#599 id=599 data-nosnippet>599</a>                        <span class="kw">match </span>event {
 <a href=#600 id=600 data-nosnippet>600</a>                            Event::FlagClicked =&gt; <span class="string">"flag_clicked"</span>.into(),
-<a href=#601 id=601 data-nosnippet>601</a>                            Event::Broadcast(<span class="kw">_</span>) =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>), <span class="comment">// broadcasts handled in the sender blocks
+<a href=#601 id=601 data-nosnippet>601</a>                            Event::Broadcast(<span class="kw">_</span>) | Event::StartAsClone =&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>), <span class="comment">// broadcasts handled in the sender blocks, clone events handled in the create clone block
 <a href=#602 id=602 data-nosnippet>602</a>                            </span>Event::SpriteClicked(index) =&gt; {
 <a href=#603 id=603 data-nosnippet>603</a>                                <span class="macro">format!</span>(<span class="string">"spriteClicked{index}"</span>).into_boxed_str()
 <a href=#604 id=604 data-nosnippet>604</a>                            }

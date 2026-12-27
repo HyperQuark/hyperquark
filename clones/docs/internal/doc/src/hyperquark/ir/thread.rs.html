@@ -199,50 +199,51 @@
 <a href=#60 id=60 data-nosnippet>60</a>            BlockOpcode::event_whenthisspriteclicked | BlockOpcode::event_whenstageclicked =&gt; {
 <a href=#61 id=61 data-nosnippet>61</a>                Event::SpriteClicked(target.index())
 <a href=#62 id=62 data-nosnippet>62</a>            }
-<a href=#63 id=63 data-nosnippet>63</a>            BlockOpcode::event_whenbackdropswitchesto
-<a href=#64 id=64 data-nosnippet>64</a>            | BlockOpcode::event_whengreaterthan
-<a href=#65 id=65 data-nosnippet>65</a>            | BlockOpcode::event_whenkeypressed
-<a href=#66 id=66 data-nosnippet>66</a>            | BlockOpcode::event_whentouchingobject =&gt; {
-<a href=#67 id=67 data-nosnippet>67</a>                <span class="macro">hq_todo!</span>(<span class="string">"unimplemented event {:?}"</span>, block_info.opcode)
-<a href=#68 id=68 data-nosnippet>68</a>            }
-<a href=#69 id=69 data-nosnippet>69</a>            <span class="kw">_ </span>=&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>),
-<a href=#70 id=70 data-nosnippet>70</a>        };
-<a href=#71 id=71 data-nosnippet>71</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(next_id) = <span class="kw-2">&amp;</span>block_info.next <span class="kw">else </span>{
-<a href=#72 id=72 data-nosnippet>72</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
-<a href=#73 id=73 data-nosnippet>73</a>        };
-<a href=#74 id=74 data-nosnippet>74</a>        <span class="kw">let </span>next = blocks
-<a href=#75 id=75 data-nosnippet>75</a>            .get(next_id)
-<a href=#76 id=76 data-nosnippet>76</a>            .ok_or_else(|| <span class="macro">make_hq_bug!</span>(<span class="string">"block not found in BlockMap"</span>))<span class="question-mark">?</span>;
-<a href=#77 id=77 data-nosnippet>77</a>        <span class="kw">let </span>first_step = Step::from_block_non_inlined(
-<a href=#78 id=78 data-nosnippet>78</a>            next,
-<a href=#79 id=79 data-nosnippet>79</a>            next_id.clone(),
-<a href=#80 id=80 data-nosnippet>80</a>            blocks,
-<a href=#81 id=81 data-nosnippet>81</a>            <span class="kw-2">&amp;</span>StepContext {
-<a href=#82 id=82 data-nosnippet>82</a>                target: Rc::clone(target),
-<a href=#83 id=83 data-nosnippet>83</a>                proc_context: <span class="prelude-val">None</span>,
-<a href=#84 id=84 data-nosnippet>84</a>                warp: <span class="bool-val">false</span>, <span class="comment">// steps from top blocks are never warped
-<a href=#85 id=85 data-nosnippet>85</a>                </span>debug,
-<a href=#86 id=86 data-nosnippet>86</a>            },
-<a href=#87 id=87 data-nosnippet>87</a>            project,
-<a href=#88 id=88 data-nosnippet>88</a>            NextBlocks::new(<span class="bool-val">true</span>),
-<a href=#89 id=89 data-nosnippet>89</a>            flags,
-<a href=#90 id=90 data-nosnippet>90</a>        )<span class="question-mark">?</span>;
-<a href=#91 id=91 data-nosnippet>91</a>        <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(<span class="self">Self </span>{ event, first_step }))
-<a href=#92 id=92 data-nosnippet>92</a>    }
-<a href=#93 id=93 data-nosnippet>93</a>}
-<a href=#94 id=94 data-nosnippet>94</a>
-<a href=#95 id=95 data-nosnippet>95</a><span class="kw">impl </span>fmt::Display <span class="kw">for </span>Thread {
-<a href=#96 id=96 data-nosnippet>96</a>    <span class="kw">fn </span>fmt(<span class="kw-2">&amp;</span><span class="self">self</span>, f: <span class="kw-2">&amp;mut </span>fmt::Formatter) -&gt; fmt::Result {
-<a href=#97 id=97 data-nosnippet>97</a>        <span class="kw">let </span>event = <span class="self">self</span>.event();
-<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw">let </span>first_step = <span class="self">self</span>.first_step();
-<a href=#99 id=99 data-nosnippet>99</a>        <span class="macro">write!</span>(
-<a href=#100 id=100 data-nosnippet>100</a>            f,
-<a href=#101 id=101 data-nosnippet>101</a>            <span class="string">r#"{{
-<a href=#102 id=102 data-nosnippet>102</a>            "event": "{event}",
-<a href=#103 id=103 data-nosnippet>103</a>            "first_step_index": "{}"
-<a href=#104 id=104 data-nosnippet>104</a>        }}"#</span>,
-<a href=#105 id=105 data-nosnippet>105</a>            first_step.<span class="number">0
-<a href=#106 id=106 data-nosnippet>106</a>        </span>)
-<a href=#107 id=107 data-nosnippet>107</a>    }
-<a href=#108 id=108 data-nosnippet>108</a>}
+<a href=#63 id=63 data-nosnippet>63</a>            BlockOpcode::control_start_as_clone =&gt; Event::StartAsClone,
+<a href=#64 id=64 data-nosnippet>64</a>            BlockOpcode::event_whenbackdropswitchesto
+<a href=#65 id=65 data-nosnippet>65</a>            | BlockOpcode::event_whengreaterthan
+<a href=#66 id=66 data-nosnippet>66</a>            | BlockOpcode::event_whenkeypressed
+<a href=#67 id=67 data-nosnippet>67</a>            | BlockOpcode::event_whentouchingobject =&gt; {
+<a href=#68 id=68 data-nosnippet>68</a>                <span class="macro">hq_todo!</span>(<span class="string">"unimplemented event {:?}"</span>, block_info.opcode)
+<a href=#69 id=69 data-nosnippet>69</a>            }
+<a href=#70 id=70 data-nosnippet>70</a>            <span class="kw">_ </span>=&gt; <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>),
+<a href=#71 id=71 data-nosnippet>71</a>        };
+<a href=#72 id=72 data-nosnippet>72</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(next_id) = <span class="kw-2">&amp;</span>block_info.next <span class="kw">else </span>{
+<a href=#73 id=73 data-nosnippet>73</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
+<a href=#74 id=74 data-nosnippet>74</a>        };
+<a href=#75 id=75 data-nosnippet>75</a>        <span class="kw">let </span>next = blocks
+<a href=#76 id=76 data-nosnippet>76</a>            .get(next_id)
+<a href=#77 id=77 data-nosnippet>77</a>            .ok_or_else(|| <span class="macro">make_hq_bug!</span>(<span class="string">"block not found in BlockMap"</span>))<span class="question-mark">?</span>;
+<a href=#78 id=78 data-nosnippet>78</a>        <span class="kw">let </span>first_step = Step::from_block_non_inlined(
+<a href=#79 id=79 data-nosnippet>79</a>            next,
+<a href=#80 id=80 data-nosnippet>80</a>            next_id.clone(),
+<a href=#81 id=81 data-nosnippet>81</a>            blocks,
+<a href=#82 id=82 data-nosnippet>82</a>            <span class="kw-2">&amp;</span>StepContext {
+<a href=#83 id=83 data-nosnippet>83</a>                target: Rc::clone(target),
+<a href=#84 id=84 data-nosnippet>84</a>                proc_context: <span class="prelude-val">None</span>,
+<a href=#85 id=85 data-nosnippet>85</a>                warp: <span class="bool-val">false</span>, <span class="comment">// steps from top blocks are never warped
+<a href=#86 id=86 data-nosnippet>86</a>                </span>debug,
+<a href=#87 id=87 data-nosnippet>87</a>            },
+<a href=#88 id=88 data-nosnippet>88</a>            project,
+<a href=#89 id=89 data-nosnippet>89</a>            NextBlocks::new(<span class="bool-val">true</span>),
+<a href=#90 id=90 data-nosnippet>90</a>            flags,
+<a href=#91 id=91 data-nosnippet>91</a>        )<span class="question-mark">?</span>;
+<a href=#92 id=92 data-nosnippet>92</a>        <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(<span class="self">Self </span>{ event, first_step }))
+<a href=#93 id=93 data-nosnippet>93</a>    }
+<a href=#94 id=94 data-nosnippet>94</a>}
+<a href=#95 id=95 data-nosnippet>95</a>
+<a href=#96 id=96 data-nosnippet>96</a><span class="kw">impl </span>fmt::Display <span class="kw">for </span>Thread {
+<a href=#97 id=97 data-nosnippet>97</a>    <span class="kw">fn </span>fmt(<span class="kw-2">&amp;</span><span class="self">self</span>, f: <span class="kw-2">&amp;mut </span>fmt::Formatter) -&gt; fmt::Result {
+<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw">let </span>event = <span class="self">self</span>.event();
+<a href=#99 id=99 data-nosnippet>99</a>        <span class="kw">let </span>first_step = <span class="self">self</span>.first_step();
+<a href=#100 id=100 data-nosnippet>100</a>        <span class="macro">write!</span>(
+<a href=#101 id=101 data-nosnippet>101</a>            f,
+<a href=#102 id=102 data-nosnippet>102</a>            <span class="string">r#"{{
+<a href=#103 id=103 data-nosnippet>103</a>            "event": "{event}",
+<a href=#104 id=104 data-nosnippet>104</a>            "first_step_index": "{}"
+<a href=#105 id=105 data-nosnippet>105</a>        }}"#</span>,
+<a href=#106 id=106 data-nosnippet>106</a>            first_step.<span class="number">0
+<a href=#107 id=107 data-nosnippet>107</a>        </span>)
+<a href=#108 id=108 data-nosnippet>108</a>    }
+<a href=#109 id=109 data-nosnippet>109</a>}
 </code></pre></div></section></main></body></html>
