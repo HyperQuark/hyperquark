@@ -60,6 +60,7 @@ impl Thread {
             BlockOpcode::event_whenthisspriteclicked | BlockOpcode::event_whenstageclicked => {
                 Event::SpriteClicked(target.index())
             }
+            BlockOpcode::control_start_as_clone => Event::StartAsClone,
             BlockOpcode::event_whenbackdropswitchesto
             | BlockOpcode::event_whengreaterthan
             | BlockOpcode::event_whenkeypressed

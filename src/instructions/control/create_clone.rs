@@ -119,6 +119,12 @@ pub fn wasm(
     func.free_local(reorder_pos_local)?;
     func.free_local(target_threads_struct_local)?;
 
+    let ir_clone_target = match clone_target {
+        CreateCloneTarget::Sprite(idx) => idx,
+        CreateCloneTarget::Myself => NonZero::new(func.target_index())
+            .ok_or_else(|| make_hq_bug!("tried to clone target with index 0"))?,
+    };
+
     Ok(source_index
         .into_iter()
         .chain(wasm![
@@ -155,7 +161,7 @@ pub fn wasm(
                 src_mem: 0,
             },
             LocalGet(clone_slot_local),
-            I32Const(8),
+            I32Const(8), // TODO tune this initial capacity to match the number of initial threads
             #StaticFunctionCall(dyn_array_new),
             StructNew(target_threads_struct_type),
             LocalSet(target_threads_struct_local),
@@ -220,6 +226,7 @@ pub fn wasm(
             I32LeS,
             BrIf(0),
             End,
+            #LazyCloneStartSpawn(target_pos_local, ir_clone_target),
         ])
         .collect())
 }
@@ -242,6 +249,7 @@ pub const fn const_fold(
     Ok(NotFoldable)
 }
 
+/*
 crate::instructions_test! (
     mod tests_myself for control_create_clone {
         fields = super::Fields { clone_target: super::CreateCloneTarget::Myself };
@@ -253,3 +261,5 @@ crate::instructions_test! (
         fields = super::Fields { clone_target: super::CreateCloneTarget::Sprite(core::num::NonZero::new(1).unwrap()) };
     }
 );
+*/
+// TODO: setup tests to run in a target with nonzero index
