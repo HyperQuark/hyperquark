@@ -598,7 +598,7 @@ impl WasmProject {
                     self.finish_event(
                         match event {
                             Event::FlagClicked => "flag_clicked".into(),
-                            Event::Broadcast(_) => return Ok(None), // broadcasts handled in the sender blocks
+                            Event::Broadcast(_) | Event::StartAsClone => return Ok(None), // broadcasts handled in the sender blocks, clone events handled in the create clone block
                             Event::SpriteClicked(index) => {
                                 format!("spriteClicked{index}").into_boxed_str()
                             }

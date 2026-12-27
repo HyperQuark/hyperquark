@@ -1,4 +1,5 @@
 use alloc::collections::btree_map;
+use core::num::NonZero;
 use core::ops::Deref;
 
 use wasm_encoder::{
@@ -24,6 +25,7 @@ pub enum Instruction {
     LazyGlobalSet(u32),
     LazyBroadcastSpawn(Box<str>),
     LazyBroadcastSpawnAndWait((Box<str>, StepIndex, StepIndex, u32)),
+    LazyCloneStartSpawn(u32, NonZero<u32>),
     StaticFunctionCall(u32),
 }
 
@@ -178,6 +180,32 @@ impl Instruction {
                     WInstruction::Call(spawn_thread_in_stack_func + imported_func_count),
                 ])
                 .collect()
+            }
+            Self::LazyCloneStartSpawn(real_target_index_local, clone_target) => {
+                let steps = steps.try_borrow()?;
+                events
+                    .get(&Event::StartAsClone)
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|&i| {
+                        steps
+                            .get(i as usize)
+                            .is_some_and(|step| step.target_index() == clone_target.get())
+                    })
+                    .flat_map(|i| {
+                        [
+                            WInstruction::LocalGet(*real_target_index_local),
+                            WInstruction::RefFunc(i + imported_func_count + static_func_count),
+                            WInstruction::RefNull(HeapType::Abstract {
+                                shared: false,
+                                ty: AbstractHeapType::Struct,
+                            }),
+                            WInstruction::Call(spawn_new_thread_func + imported_func_count),
+                            WInstruction::Drop,
+                        ]
+                    })
+                    .collect()
             }
             Self::LazyWarpedProcCall(proc) => {
                 let Some(ref warped_specific_proc) = *proc.warped_specific_proc() else {
