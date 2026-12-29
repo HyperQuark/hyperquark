@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["DynArrayClear","DynArrayFuncOverride","DynArrayGet","DynArrayLen","DynArrayNew","DynArrayPop","DynArrayPush","DynArraySet"]};
+window.SIDEBAR_ITEMS = {"struct":["DynArrayClear","DynArrayCopy","DynArrayFuncOverride","DynArrayGet","DynArrayLen","DynArrayNew","DynArrayPop","DynArrayPush","DynArraySet"]};

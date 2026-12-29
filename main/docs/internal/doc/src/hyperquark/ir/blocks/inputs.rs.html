@@ -220,108 +220,109 @@
 <a href=#81 id=81 data-nosnippet>81</a>            BlockOpcode::event_broadcast | BlockOpcode::event_broadcastandwait =&gt; {
 <a href=#82 id=82 data-nosnippet>82</a>                <span class="macro">vec!</span>[<span class="string">"BROADCAST_INPUT"</span>]
 <a href=#83 id=83 data-nosnippet>83</a>            }
-<a href=#84 id=84 data-nosnippet>84</a>            BlockOpcode::control_wait =&gt; <span class="macro">vec!</span>[<span class="string">"DURATION"</span>],
-<a href=#85 id=85 data-nosnippet>85</a>            BlockOpcode::data_setvariableto
-<a href=#86 id=86 data-nosnippet>86</a>            | BlockOpcode::data_changevariableby
-<a href=#87 id=87 data-nosnippet>87</a>            | BlockOpcode::control_for_each =&gt; <span class="macro">vec!</span>[<span class="string">"VALUE"</span>],
-<a href=#88 id=88 data-nosnippet>88</a>            BlockOpcode::operator_random =&gt; <span class="macro">vec!</span>[<span class="string">"FROM"</span>, <span class="string">"TO"</span>],
-<a href=#89 id=89 data-nosnippet>89</a>            BlockOpcode::pen_setPenColorParamTo | BlockOpcode::pen_changePenColorParamBy =&gt; {
-<a href=#90 id=90 data-nosnippet>90</a>                <span class="macro">vec!</span>[<span class="string">"COLOR_PARAM"</span>, <span class="string">"VALUE"</span>]
-<a href=#91 id=91 data-nosnippet>91</a>            }
-<a href=#92 id=92 data-nosnippet>92</a>            BlockOpcode::control_if
-<a href=#93 id=93 data-nosnippet>93</a>            | BlockOpcode::control_if_else
-<a href=#94 id=94 data-nosnippet>94</a>            | BlockOpcode::control_repeat_until
-<a href=#95 id=95 data-nosnippet>95</a>            | BlockOpcode::control_while
-<a href=#96 id=96 data-nosnippet>96</a>            | BlockOpcode::control_wait_until =&gt; <span class="macro">vec!</span>[<span class="string">"CONDITION"</span>],
-<a href=#97 id=97 data-nosnippet>97</a>            BlockOpcode::operator_not =&gt; <span class="macro">vec!</span>[<span class="string">"OPERAND"</span>],
-<a href=#98 id=98 data-nosnippet>98</a>            BlockOpcode::control_repeat =&gt; <span class="macro">vec!</span>[<span class="string">"TIMES"</span>],
-<a href=#99 id=99 data-nosnippet>99</a>            BlockOpcode::operator_length =&gt; <span class="macro">vec!</span>[<span class="string">"STRING"</span>],
-<a href=#100 id=100 data-nosnippet>100</a>            BlockOpcode::looks_switchcostumeto =&gt; <span class="macro">vec!</span>[<span class="string">"COSTUME"</span>],
-<a href=#101 id=101 data-nosnippet>101</a>            BlockOpcode::looks_switchbackdropto =&gt; <span class="macro">vec!</span>[<span class="string">"BACKDROP"</span>],
-<a href=#102 id=102 data-nosnippet>102</a>            BlockOpcode::looks_setsizeto | BlockOpcode::pen_setPenSizeTo =&gt; <span class="macro">vec!</span>[<span class="string">"SIZE"</span>],
-<a href=#103 id=103 data-nosnippet>103</a>            BlockOpcode::looks_changesizeby =&gt; <span class="macro">vec!</span>[<span class="string">"CHANGE"</span>],
-<a href=#104 id=104 data-nosnippet>104</a>            BlockOpcode::pen_setPenColorToColor =&gt; <span class="macro">vec!</span>[<span class="string">"COLOR"</span>],
-<a href=#105 id=105 data-nosnippet>105</a>            BlockOpcode::data_addtolist
-<a href=#106 id=106 data-nosnippet>106</a>            | BlockOpcode::data_itemnumoflist
-<a href=#107 id=107 data-nosnippet>107</a>            | BlockOpcode::data_listcontainsitem =&gt; <span class="macro">vec!</span>[<span class="string">"ITEM"</span>],
-<a href=#108 id=108 data-nosnippet>108</a>            BlockOpcode::data_itemoflist | BlockOpcode::data_deleteoflist =&gt; <span class="macro">vec!</span>[<span class="string">"INDEX"</span>],
-<a href=#109 id=109 data-nosnippet>109</a>            BlockOpcode::data_replaceitemoflist | BlockOpcode::data_insertatlist =&gt; {
-<a href=#110 id=110 data-nosnippet>110</a>                <span class="macro">vec!</span>[<span class="string">"INDEX"</span>, <span class="string">"ITEM"</span>]
-<a href=#111 id=111 data-nosnippet>111</a>            }
-<a href=#112 id=112 data-nosnippet>112</a>            BlockOpcode::motion_changexby =&gt; <span class="macro">vec!</span>[<span class="string">"DX"</span>],
-<a href=#113 id=113 data-nosnippet>113</a>            BlockOpcode::motion_changeyby =&gt; <span class="macro">vec!</span>[<span class="string">"DY"</span>],
-<a href=#114 id=114 data-nosnippet>114</a>            BlockOpcode::motion_setx =&gt; <span class="macro">vec!</span>[<span class="string">"X"</span>],
-<a href=#115 id=115 data-nosnippet>115</a>            BlockOpcode::motion_sety =&gt; <span class="macro">vec!</span>[<span class="string">"Y"</span>],
-<a href=#116 id=116 data-nosnippet>116</a>            BlockOpcode::procedures_call =&gt; <span class="lifetime">'proc_block</span>: {
-<a href=#117 id=117 data-nosnippet>117</a>                <span class="kw">let </span>serde_json::Value::String(proccode) = block_info
-<a href=#118 id=118 data-nosnippet>118</a>                    .mutation
-<a href=#119 id=119 data-nosnippet>119</a>                    .mutations
-<a href=#120 id=120 data-nosnippet>120</a>                    .get(<span class="string">"proccode"</span>)
-<a href=#121 id=121 data-nosnippet>121</a>                    .ok_or_else(|| <span class="macro">make_hq_bad_proj!</span>(<span class="string">"missing proccode on procedures_call"</span>))<span class="question-mark">?
-<a href=#122 id=122 data-nosnippet>122</a>                </span><span class="kw">else </span>{
-<a href=#123 id=123 data-nosnippet>123</a>                    <span class="macro">hq_bad_proj!</span>(<span class="string">"non-string proccode on procedures_call"</span>);
-<a href=#124 id=124 data-nosnippet>124</a>                };
-<a href=#125 id=125 data-nosnippet>125</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(proc) = procs.get(proccode.as_str()) <span class="kw">else </span>{
-<a href=#126 id=126 data-nosnippet>126</a>                    <span class="kw">break </span><span class="lifetime">'proc_block </span><span class="macro">vec!</span>[];
-<a href=#127 id=127 data-nosnippet>127</a>                };
-<a href=#128 id=128 data-nosnippet>128</a>                proc.arg_ids().iter().map(|b| <span class="kw-2">&amp;**</span>b).collect()
-<a href=#129 id=129 data-nosnippet>129</a>            }
-<a href=#130 id=130 data-nosnippet>130</a>            other =&gt; <span class="macro">hq_todo!</span>(<span class="string">"unimplemented input_names for {other:?}"</span>),
-<a href=#131 id=131 data-nosnippet>131</a>        }
-<a href=#132 id=132 data-nosnippet>132</a>        .into_iter()
-<a href=#133 id=133 data-nosnippet>133</a>        .map(String::from)
-<a href=#134 id=134 data-nosnippet>134</a>        .collect(),
-<a href=#135 id=135 data-nosnippet>135</a>    )
-<a href=#136 id=136 data-nosnippet>136</a>}
-<a href=#137 id=137 data-nosnippet>137</a>
-<a href=#138 id=138 data-nosnippet>138</a><span class="kw">pub fn </span>inputs(
-<a href=#139 id=139 data-nosnippet>139</a>    block_info: <span class="kw-2">&amp;</span>BlockInfo,
-<a href=#140 id=140 data-nosnippet>140</a>    blocks: <span class="kw-2">&amp;</span>BlockMap,
-<a href=#141 id=141 data-nosnippet>141</a>    context: <span class="kw-2">&amp;</span>StepContext,
-<a href=#142 id=142 data-nosnippet>142</a>    project: <span class="kw-2">&amp;</span>Weak&lt;IrProject&gt;,
-<a href=#143 id=143 data-nosnippet>143</a>    flags: <span class="kw-2">&amp;</span>WasmFlags,
-<a href=#144 id=144 data-nosnippet>144</a>) -&gt; HQResult&lt;Vec&lt;IrOpcode&gt;&gt; {
-<a href=#145 id=145 data-nosnippet>145</a>    <span class="prelude-val">Ok</span>(input_names(block_info, context)<span class="question-mark">?
-<a href=#146 id=146 data-nosnippet>146</a>        </span>.into_iter()
-<a href=#147 id=147 data-nosnippet>147</a>        .map(|name| -&gt; HQResult&lt;Vec&lt;IrOpcode&gt;&gt; {
-<a href=#148 id=148 data-nosnippet>148</a>            <span class="kw">let </span>input = <span class="kw">match </span>block_info.inputs.get(<span class="kw-2">&amp;</span>Box::from(<span class="kw-2">&amp;*</span>name)) {
-<a href=#149 id=149 data-nosnippet>149</a>                <span class="prelude-val">Some</span>(noshadow @ Input::NoShadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(<span class="kw">_</span>))) =&gt; noshadow,
-<a href=#150 id=150 data-nosnippet>150</a>                <span class="prelude-val">Some</span>(shadow @ Input::Shadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(<span class="kw">_</span>), <span class="kw">_</span>)) =&gt; shadow,
-<a href=#151 id=151 data-nosnippet>151</a>                <span class="prelude-val">None </span>| <span class="prelude-val">Some</span>(Input::NoShadow(<span class="kw">_</span>, <span class="prelude-val">None</span>) | Input::Shadow(<span class="kw">_</span>, <span class="prelude-val">None</span>, <span class="kw">_</span>)) =&gt; {
-<a href=#152 id=152 data-nosnippet>152</a>                    <span class="comment">// revert to a sensible default
-<a href=#153 id=153 data-nosnippet>153</a>                    </span><span class="kw-2">&amp;</span>Input::NoShadow(
-<a href=#154 id=154 data-nosnippet>154</a>                        <span class="number">0</span>,
-<a href=#155 id=155 data-nosnippet>155</a>                        <span class="prelude-val">Some</span>(BlockArrayOrId::Array(BlockArray::NumberOrAngle(<span class="number">6</span>, <span class="number">0.0</span>))),
-<a href=#156 id=156 data-nosnippet>156</a>                    )
-<a href=#157 id=157 data-nosnippet>157</a>                }
-<a href=#158 id=158 data-nosnippet>158</a>            };
-<a href=#159 id=159 data-nosnippet>159</a>            <span class="attr">#[expect(
-<a href=#160 id=160 data-nosnippet>160</a>                clippy::wildcard_enum_match_arm,
-<a href=#161 id=161 data-nosnippet>161</a>                reason = <span class="string">"all variants covered in previous match guards"
-<a href=#162 id=162 data-nosnippet>162</a>            </span>)]
-<a href=#163 id=163 data-nosnippet>163</a>            </span><span class="kw">match </span>input {
-<a href=#164 id=164 data-nosnippet>164</a>                Input::NoShadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(block)) | Input::Shadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(block), <span class="kw">_</span>) =&gt; <span class="kw">match </span>block {
-<a href=#165 id=165 data-nosnippet>165</a>                    BlockArrayOrId::Array(arr) =&gt; {
-<a href=#166 id=166 data-nosnippet>166</a>                        <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[from_special_block(arr, context, flags)<span class="question-mark">?</span>])
-<a href=#167 id=167 data-nosnippet>167</a>                    }
-<a href=#168 id=168 data-nosnippet>168</a>                    BlockArrayOrId::Id(id) =&gt; from_block(
-<a href=#169 id=169 data-nosnippet>169</a>                        blocks.get(id).ok_or_else(|| {
-<a href=#170 id=170 data-nosnippet>170</a>                            <span class="macro">make_hq_bad_proj!</span>(<span class="string">"block for input {name} doesn't exist"</span>)
-<a href=#171 id=171 data-nosnippet>171</a>                        })<span class="question-mark">?</span>,
-<a href=#172 id=172 data-nosnippet>172</a>                        blocks,
-<a href=#173 id=173 data-nosnippet>173</a>                        context,
-<a href=#174 id=174 data-nosnippet>174</a>                        project,
-<a href=#175 id=175 data-nosnippet>175</a>                        NextBlocks::new(<span class="bool-val">false</span>),
-<a href=#176 id=176 data-nosnippet>176</a>                        flags,
-<a href=#177 id=177 data-nosnippet>177</a>                    ),
-<a href=#178 id=178 data-nosnippet>178</a>                },
-<a href=#179 id=179 data-nosnippet>179</a>                <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(<span class="string">"missing input block for {name}"</span>),
-<a href=#180 id=180 data-nosnippet>180</a>            }
-<a href=#181 id=181 data-nosnippet>181</a>        })
-<a href=#182 id=182 data-nosnippet>182</a>        .collect::&lt;HQResult&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;&gt;()<span class="question-mark">?
-<a href=#183 id=183 data-nosnippet>183</a>        </span>.iter()
-<a href=#184 id=184 data-nosnippet>184</a>        .flatten()
-<a href=#185 id=185 data-nosnippet>185</a>        .cloned()
-<a href=#186 id=186 data-nosnippet>186</a>        .collect())
-<a href=#187 id=187 data-nosnippet>187</a>}
+<a href=#84 id=84 data-nosnippet>84</a>            BlockOpcode::control_create_clone_of =&gt; <span class="macro">vec!</span>[<span class="string">"CLONE_TARGET"</span>],
+<a href=#85 id=85 data-nosnippet>85</a>            BlockOpcode::control_wait =&gt; <span class="macro">vec!</span>[<span class="string">"DURATION"</span>],
+<a href=#86 id=86 data-nosnippet>86</a>            BlockOpcode::data_setvariableto
+<a href=#87 id=87 data-nosnippet>87</a>            | BlockOpcode::data_changevariableby
+<a href=#88 id=88 data-nosnippet>88</a>            | BlockOpcode::control_for_each =&gt; <span class="macro">vec!</span>[<span class="string">"VALUE"</span>],
+<a href=#89 id=89 data-nosnippet>89</a>            BlockOpcode::operator_random =&gt; <span class="macro">vec!</span>[<span class="string">"FROM"</span>, <span class="string">"TO"</span>],
+<a href=#90 id=90 data-nosnippet>90</a>            BlockOpcode::pen_setPenColorParamTo | BlockOpcode::pen_changePenColorParamBy =&gt; {
+<a href=#91 id=91 data-nosnippet>91</a>                <span class="macro">vec!</span>[<span class="string">"COLOR_PARAM"</span>, <span class="string">"VALUE"</span>]
+<a href=#92 id=92 data-nosnippet>92</a>            }
+<a href=#93 id=93 data-nosnippet>93</a>            BlockOpcode::control_if
+<a href=#94 id=94 data-nosnippet>94</a>            | BlockOpcode::control_if_else
+<a href=#95 id=95 data-nosnippet>95</a>            | BlockOpcode::control_repeat_until
+<a href=#96 id=96 data-nosnippet>96</a>            | BlockOpcode::control_while
+<a href=#97 id=97 data-nosnippet>97</a>            | BlockOpcode::control_wait_until =&gt; <span class="macro">vec!</span>[<span class="string">"CONDITION"</span>],
+<a href=#98 id=98 data-nosnippet>98</a>            BlockOpcode::operator_not =&gt; <span class="macro">vec!</span>[<span class="string">"OPERAND"</span>],
+<a href=#99 id=99 data-nosnippet>99</a>            BlockOpcode::control_repeat =&gt; <span class="macro">vec!</span>[<span class="string">"TIMES"</span>],
+<a href=#100 id=100 data-nosnippet>100</a>            BlockOpcode::operator_length =&gt; <span class="macro">vec!</span>[<span class="string">"STRING"</span>],
+<a href=#101 id=101 data-nosnippet>101</a>            BlockOpcode::looks_switchcostumeto =&gt; <span class="macro">vec!</span>[<span class="string">"COSTUME"</span>],
+<a href=#102 id=102 data-nosnippet>102</a>            BlockOpcode::looks_switchbackdropto =&gt; <span class="macro">vec!</span>[<span class="string">"BACKDROP"</span>],
+<a href=#103 id=103 data-nosnippet>103</a>            BlockOpcode::looks_setsizeto | BlockOpcode::pen_setPenSizeTo =&gt; <span class="macro">vec!</span>[<span class="string">"SIZE"</span>],
+<a href=#104 id=104 data-nosnippet>104</a>            BlockOpcode::looks_changesizeby =&gt; <span class="macro">vec!</span>[<span class="string">"CHANGE"</span>],
+<a href=#105 id=105 data-nosnippet>105</a>            BlockOpcode::pen_setPenColorToColor =&gt; <span class="macro">vec!</span>[<span class="string">"COLOR"</span>],
+<a href=#106 id=106 data-nosnippet>106</a>            BlockOpcode::data_addtolist
+<a href=#107 id=107 data-nosnippet>107</a>            | BlockOpcode::data_itemnumoflist
+<a href=#108 id=108 data-nosnippet>108</a>            | BlockOpcode::data_listcontainsitem =&gt; <span class="macro">vec!</span>[<span class="string">"ITEM"</span>],
+<a href=#109 id=109 data-nosnippet>109</a>            BlockOpcode::data_itemoflist | BlockOpcode::data_deleteoflist =&gt; <span class="macro">vec!</span>[<span class="string">"INDEX"</span>],
+<a href=#110 id=110 data-nosnippet>110</a>            BlockOpcode::data_replaceitemoflist | BlockOpcode::data_insertatlist =&gt; {
+<a href=#111 id=111 data-nosnippet>111</a>                <span class="macro">vec!</span>[<span class="string">"INDEX"</span>, <span class="string">"ITEM"</span>]
+<a href=#112 id=112 data-nosnippet>112</a>            }
+<a href=#113 id=113 data-nosnippet>113</a>            BlockOpcode::motion_changexby =&gt; <span class="macro">vec!</span>[<span class="string">"DX"</span>],
+<a href=#114 id=114 data-nosnippet>114</a>            BlockOpcode::motion_changeyby =&gt; <span class="macro">vec!</span>[<span class="string">"DY"</span>],
+<a href=#115 id=115 data-nosnippet>115</a>            BlockOpcode::motion_setx =&gt; <span class="macro">vec!</span>[<span class="string">"X"</span>],
+<a href=#116 id=116 data-nosnippet>116</a>            BlockOpcode::motion_sety =&gt; <span class="macro">vec!</span>[<span class="string">"Y"</span>],
+<a href=#117 id=117 data-nosnippet>117</a>            BlockOpcode::procedures_call =&gt; <span class="lifetime">'proc_block</span>: {
+<a href=#118 id=118 data-nosnippet>118</a>                <span class="kw">let </span>serde_json::Value::String(proccode) = block_info
+<a href=#119 id=119 data-nosnippet>119</a>                    .mutation
+<a href=#120 id=120 data-nosnippet>120</a>                    .mutations
+<a href=#121 id=121 data-nosnippet>121</a>                    .get(<span class="string">"proccode"</span>)
+<a href=#122 id=122 data-nosnippet>122</a>                    .ok_or_else(|| <span class="macro">make_hq_bad_proj!</span>(<span class="string">"missing proccode on procedures_call"</span>))<span class="question-mark">?
+<a href=#123 id=123 data-nosnippet>123</a>                </span><span class="kw">else </span>{
+<a href=#124 id=124 data-nosnippet>124</a>                    <span class="macro">hq_bad_proj!</span>(<span class="string">"non-string proccode on procedures_call"</span>);
+<a href=#125 id=125 data-nosnippet>125</a>                };
+<a href=#126 id=126 data-nosnippet>126</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(proc) = procs.get(proccode.as_str()) <span class="kw">else </span>{
+<a href=#127 id=127 data-nosnippet>127</a>                    <span class="kw">break </span><span class="lifetime">'proc_block </span><span class="macro">vec!</span>[];
+<a href=#128 id=128 data-nosnippet>128</a>                };
+<a href=#129 id=129 data-nosnippet>129</a>                proc.arg_ids().iter().map(|b| <span class="kw-2">&amp;**</span>b).collect()
+<a href=#130 id=130 data-nosnippet>130</a>            }
+<a href=#131 id=131 data-nosnippet>131</a>            other =&gt; <span class="macro">hq_todo!</span>(<span class="string">"unimplemented input_names for {other:?}"</span>),
+<a href=#132 id=132 data-nosnippet>132</a>        }
+<a href=#133 id=133 data-nosnippet>133</a>        .into_iter()
+<a href=#134 id=134 data-nosnippet>134</a>        .map(String::from)
+<a href=#135 id=135 data-nosnippet>135</a>        .collect(),
+<a href=#136 id=136 data-nosnippet>136</a>    )
+<a href=#137 id=137 data-nosnippet>137</a>}
+<a href=#138 id=138 data-nosnippet>138</a>
+<a href=#139 id=139 data-nosnippet>139</a><span class="kw">pub fn </span>inputs(
+<a href=#140 id=140 data-nosnippet>140</a>    block_info: <span class="kw-2">&amp;</span>BlockInfo,
+<a href=#141 id=141 data-nosnippet>141</a>    blocks: <span class="kw-2">&amp;</span>BlockMap,
+<a href=#142 id=142 data-nosnippet>142</a>    context: <span class="kw-2">&amp;</span>StepContext,
+<a href=#143 id=143 data-nosnippet>143</a>    project: <span class="kw-2">&amp;</span>Weak&lt;IrProject&gt;,
+<a href=#144 id=144 data-nosnippet>144</a>    flags: <span class="kw-2">&amp;</span>WasmFlags,
+<a href=#145 id=145 data-nosnippet>145</a>) -&gt; HQResult&lt;Vec&lt;IrOpcode&gt;&gt; {
+<a href=#146 id=146 data-nosnippet>146</a>    <span class="prelude-val">Ok</span>(input_names(block_info, context)<span class="question-mark">?
+<a href=#147 id=147 data-nosnippet>147</a>        </span>.into_iter()
+<a href=#148 id=148 data-nosnippet>148</a>        .map(|name| -&gt; HQResult&lt;Vec&lt;IrOpcode&gt;&gt; {
+<a href=#149 id=149 data-nosnippet>149</a>            <span class="kw">let </span>input = <span class="kw">match </span>block_info.inputs.get(<span class="kw-2">&amp;</span>Box::from(<span class="kw-2">&amp;*</span>name)) {
+<a href=#150 id=150 data-nosnippet>150</a>                <span class="prelude-val">Some</span>(noshadow @ Input::NoShadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(<span class="kw">_</span>))) =&gt; noshadow,
+<a href=#151 id=151 data-nosnippet>151</a>                <span class="prelude-val">Some</span>(shadow @ Input::Shadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(<span class="kw">_</span>), <span class="kw">_</span>)) =&gt; shadow,
+<a href=#152 id=152 data-nosnippet>152</a>                <span class="prelude-val">None </span>| <span class="prelude-val">Some</span>(Input::NoShadow(<span class="kw">_</span>, <span class="prelude-val">None</span>) | Input::Shadow(<span class="kw">_</span>, <span class="prelude-val">None</span>, <span class="kw">_</span>)) =&gt; {
+<a href=#153 id=153 data-nosnippet>153</a>                    <span class="comment">// revert to a sensible default
+<a href=#154 id=154 data-nosnippet>154</a>                    </span><span class="kw-2">&amp;</span>Input::NoShadow(
+<a href=#155 id=155 data-nosnippet>155</a>                        <span class="number">0</span>,
+<a href=#156 id=156 data-nosnippet>156</a>                        <span class="prelude-val">Some</span>(BlockArrayOrId::Array(BlockArray::NumberOrAngle(<span class="number">6</span>, <span class="number">0.0</span>))),
+<a href=#157 id=157 data-nosnippet>157</a>                    )
+<a href=#158 id=158 data-nosnippet>158</a>                }
+<a href=#159 id=159 data-nosnippet>159</a>            };
+<a href=#160 id=160 data-nosnippet>160</a>            <span class="attr">#[expect(
+<a href=#161 id=161 data-nosnippet>161</a>                clippy::wildcard_enum_match_arm,
+<a href=#162 id=162 data-nosnippet>162</a>                reason = <span class="string">"all variants covered in previous match guards"
+<a href=#163 id=163 data-nosnippet>163</a>            </span>)]
+<a href=#164 id=164 data-nosnippet>164</a>            </span><span class="kw">match </span>input {
+<a href=#165 id=165 data-nosnippet>165</a>                Input::NoShadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(block)) | Input::Shadow(<span class="kw">_</span>, <span class="prelude-val">Some</span>(block), <span class="kw">_</span>) =&gt; <span class="kw">match </span>block {
+<a href=#166 id=166 data-nosnippet>166</a>                    BlockArrayOrId::Array(arr) =&gt; {
+<a href=#167 id=167 data-nosnippet>167</a>                        <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[from_special_block(arr, context, flags)<span class="question-mark">?</span>])
+<a href=#168 id=168 data-nosnippet>168</a>                    }
+<a href=#169 id=169 data-nosnippet>169</a>                    BlockArrayOrId::Id(id) =&gt; from_block(
+<a href=#170 id=170 data-nosnippet>170</a>                        blocks.get(id).ok_or_else(|| {
+<a href=#171 id=171 data-nosnippet>171</a>                            <span class="macro">make_hq_bad_proj!</span>(<span class="string">"block for input {name} doesn't exist"</span>)
+<a href=#172 id=172 data-nosnippet>172</a>                        })<span class="question-mark">?</span>,
+<a href=#173 id=173 data-nosnippet>173</a>                        blocks,
+<a href=#174 id=174 data-nosnippet>174</a>                        context,
+<a href=#175 id=175 data-nosnippet>175</a>                        project,
+<a href=#176 id=176 data-nosnippet>176</a>                        NextBlocks::new(<span class="bool-val">false</span>),
+<a href=#177 id=177 data-nosnippet>177</a>                        flags,
+<a href=#178 id=178 data-nosnippet>178</a>                    ),
+<a href=#179 id=179 data-nosnippet>179</a>                },
+<a href=#180 id=180 data-nosnippet>180</a>                <span class="kw">_ </span>=&gt; <span class="macro">hq_bad_proj!</span>(<span class="string">"missing input block for {name}"</span>),
+<a href=#181 id=181 data-nosnippet>181</a>            }
+<a href=#182 id=182 data-nosnippet>182</a>        })
+<a href=#183 id=183 data-nosnippet>183</a>        .collect::&lt;HQResult&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;&gt;()<span class="question-mark">?
+<a href=#184 id=184 data-nosnippet>184</a>        </span>.iter()
+<a href=#185 id=185 data-nosnippet>185</a>        .flatten()
+<a href=#186 id=186 data-nosnippet>186</a>        .cloned()
+<a href=#187 id=187 data-nosnippet>187</a>        .collect())
+<a href=#188 id=188 data-nosnippet>188</a>}
 </code></pre></div></section></main></body></html>

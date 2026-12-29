@@ -533,7 +533,7 @@
 <a href=#394 id=394 data-nosnippet>394</a><span class="kw">where
 <a href=#395 id=395 data-nosnippet>395</a>    </span>I: IntoIterator&lt;Item = S&gt;,
 <a href=#396 id=396 data-nosnippet>396</a>    S: Into&lt;Box&lt;str&gt;&gt; + Clone,
-<a href=#397 id=397 data-nosnippet>397</a>    F: Fn(Box&lt;str&gt;) -&gt; IrOpcode,
+<a href=#397 id=397 data-nosnippet>397</a>    F: Fn(Box&lt;str&gt;) -&gt; HQResult&lt;IrOpcode&gt;,
 <a href=#398 id=398 data-nosnippet>398</a>{
 <a href=#399 id=399 data-nosnippet>399</a>    <span class="kw">let </span>var = RcVar::new(IrType::String, <span class="kw-2">&amp;</span>VarVal::String(<span class="string">""</span>.into()), <span class="prelude-val">None</span>, flags)<span class="question-mark">?</span>;
 <a href=#400 id=400 data-nosnippet>400</a>    <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[
@@ -548,7 +548,7 @@
 <a href=#409 id=409 data-nosnippet>409</a>    .chain(
 <a href=#410 id=410 data-nosnippet>410</a>        string_source
 <a href=#411 id=411 data-nosnippet>411</a>            .into_iter()
-<a href=#412 id=412 data-nosnippet>412</a>            .fold(
+<a href=#412 id=412 data-nosnippet>412</a>            .try_fold(
 <a href=#413 id=413 data-nosnippet>413</a>                Rc::new(RefCell::new(Step::new(
 <a href=#414 id=414 data-nosnippet>414</a>                    <span class="prelude-val">None</span>,
 <a href=#415 id=415 data-nosnippet>415</a>                    context.clone(),
@@ -560,11 +560,11 @@
 <a href=#421 id=421 data-nosnippet>421</a>                    <span class="kw">let </span>branch_if = Rc::new(RefCell::new(Step::new(
 <a href=#422 id=422 data-nosnippet>422</a>                        <span class="prelude-val">None</span>,
 <a href=#423 id=423 data-nosnippet>423</a>                        context.clone(),
-<a href=#424 id=424 data-nosnippet>424</a>                        <span class="macro">vec!</span>[instruction(string.clone().into())],
+<a href=#424 id=424 data-nosnippet>424</a>                        <span class="macro">vec!</span>[instruction(string.clone().into())<span class="question-mark">?</span>],
 <a href=#425 id=425 data-nosnippet>425</a>                        Weak::clone(project),
 <a href=#426 id=426 data-nosnippet>426</a>                        <span class="bool-val">false</span>,
 <a href=#427 id=427 data-nosnippet>427</a>                    )));
-<a href=#428 id=428 data-nosnippet>428</a>                    Rc::new(RefCell::new(Step::new(
+<a href=#428 id=428 data-nosnippet>428</a>                    HQResult::Ok(Rc::new(RefCell::new(Step::new(
 <a href=#429 id=429 data-nosnippet>429</a>                        <span class="prelude-val">None</span>,
 <a href=#430 id=430 data-nosnippet>430</a>                        context.clone(),
 <a href=#431 id=431 data-nosnippet>431</a>                        <span class="macro">vec!</span>[
@@ -581,10 +581,10 @@
 <a href=#442 id=442 data-nosnippet>442</a>                        ],
 <a href=#443 id=443 data-nosnippet>443</a>                        Weak::clone(project),
 <a href=#444 id=444 data-nosnippet>444</a>                        <span class="bool-val">false</span>,
-<a href=#445 id=445 data-nosnippet>445</a>                    )))
+<a href=#445 id=445 data-nosnippet>445</a>                    ))))
 <a href=#446 id=446 data-nosnippet>446</a>                },
-<a href=#447 id=447 data-nosnippet>447</a>            )
-<a href=#448 id=448 data-nosnippet>448</a>            .try_borrow()<span class="question-mark">?
+<a href=#447 id=447 data-nosnippet>447</a>            )<span class="question-mark">?
+<a href=#448 id=448 data-nosnippet>448</a>            </span>.try_borrow()<span class="question-mark">?
 <a href=#449 id=449 data-nosnippet>449</a>            </span>.opcodes()
 <a href=#450 id=450 data-nosnippet>450</a>            .clone(),
 <a href=#451 id=451 data-nosnippet>451</a>    )

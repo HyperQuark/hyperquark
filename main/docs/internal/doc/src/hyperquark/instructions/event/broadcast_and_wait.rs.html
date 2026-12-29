@@ -180,7 +180,7 @@
 <a href=#41 id=41 data-nosnippet>41</a>    func.free_local(arr_local)<span class="question-mark">?</span>;
 <a href=#42 id=42 data-nosnippet>42</a>
 <a href=#43 id=43 data-nosnippet>43</a>    <span class="prelude-val">Ok</span>(<span class="macro">wasm!</span>[
-<a href=#44 id=44 data-nosnippet>44</a>        LocalGet((func.params().len() - <span class="number">2</span>).try_into().map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"local index out of bounds"</span>))<span class="question-mark">?</span>),
+<a href=#44 id=44 data-nosnippet>44</a>        LocalGet((func.params().len() - <span class="number">3</span>).try_into().map_err(|<span class="kw">_</span>| <span class="macro">make_hq_bug!</span>(<span class="string">"local index out of bounds"</span>))<span class="question-mark">?</span>),
 <a href=#45 id=45 data-nosnippet>45</a>        #LazyBroadcastSpawnAndWait((broadcast.clone(), <span class="kw-2">*</span>poll_step, <span class="kw-2">*</span>next_step, arr_local))
 <a href=#46 id=46 data-nosnippet>46</a>    ])
 <a href=#47 id=47 data-nosnippet>47</a>}
@@ -230,23 +230,24 @@
 <a href=#91 id=91 data-nosnippet>91</a>            Box::from([
 <a href=#92 id=92 data-nosnippet>92</a>                &lt;TNonNullable&lt;TStackArray&gt;&gt;::ty(wasm_proj.registries().types()).unwrap(),
 <a href=#93 id=93 data-nosnippet>93</a>                TypeRegistry::STRUCT_REF,
-<a href=#94 id=94 data-nosnippet>94</a>            ]),
-<a href=#95 id=95 data-nosnippet>95</a>            Box::from([]),
-<a href=#96 id=96 data-nosnippet>96</a>            wasm_proj.registries(),
-<a href=#97 id=97 data-nosnippet>97</a>            flags,
-<a href=#98 id=98 data-nosnippet>98</a>            StepTarget::Sprite(<span class="number">0</span>),
-<a href=#99 id=99 data-nosnippet>99</a>            <span class="number">0</span>,
-<a href=#100 id=100 data-nosnippet>100</a>            Rc::new(<span class="macro">vec!</span>[]),
-<a href=#101 id=101 data-nosnippet>101</a>            Box::new([<span class="number">0</span>]),
-<a href=#102 id=102 data-nosnippet>102</a>        );
-<a href=#103 id=103 data-nosnippet>103</a>        wasm_proj.steps().borrow_mut().push(step_func);
-<a href=#104 id=104 data-nosnippet>104</a>    }
-<a href=#105 id=105 data-nosnippet>105</a>}
-<a href=#106 id=106 data-nosnippet>106</a>
-<a href=#107 id=107 data-nosnippet>107</a><span class="macro">instructions_test!</span>(
-<a href=#108 id=108 data-nosnippet>108</a>    <span class="kw">mod </span>test2 <span class="kw">for </span>event_broadcast_and_wait {
-<a href=#109 id=109 data-nosnippet>109</a>        fields = <span class="kw">super</span>::test::make_fields();
-<a href=#110 id=110 data-nosnippet>110</a>        setup = <span class="kw">super</span>::test::setup_project;
-<a href=#111 id=111 data-nosnippet>111</a>    }
-<a href=#112 id=112 data-nosnippet>112</a>);
+<a href=#94 id=94 data-nosnippet>94</a>                ValType::I32,
+<a href=#95 id=95 data-nosnippet>95</a>            ]),
+<a href=#96 id=96 data-nosnippet>96</a>            Box::from([]),
+<a href=#97 id=97 data-nosnippet>97</a>            wasm_proj.registries(),
+<a href=#98 id=98 data-nosnippet>98</a>            flags,
+<a href=#99 id=99 data-nosnippet>99</a>            StepTarget::Sprite(<span class="number">0</span>),
+<a href=#100 id=100 data-nosnippet>100</a>            <span class="number">0</span>,
+<a href=#101 id=101 data-nosnippet>101</a>            Rc::new(<span class="macro">vec!</span>[]),
+<a href=#102 id=102 data-nosnippet>102</a>            Box::new([<span class="number">0</span>]),
+<a href=#103 id=103 data-nosnippet>103</a>        );
+<a href=#104 id=104 data-nosnippet>104</a>        wasm_proj.steps().borrow_mut().push(step_func);
+<a href=#105 id=105 data-nosnippet>105</a>    }
+<a href=#106 id=106 data-nosnippet>106</a>}
+<a href=#107 id=107 data-nosnippet>107</a>
+<a href=#108 id=108 data-nosnippet>108</a><span class="macro">instructions_test!</span>(
+<a href=#109 id=109 data-nosnippet>109</a>    <span class="kw">mod </span>test2 <span class="kw">for </span>event_broadcast_and_wait {
+<a href=#110 id=110 data-nosnippet>110</a>        fields = <span class="kw">super</span>::test::make_fields();
+<a href=#111 id=111 data-nosnippet>111</a>        setup = <span class="kw">super</span>::test::setup_project;
+<a href=#112 id=112 data-nosnippet>112</a>    }
+<a href=#113 id=113 data-nosnippet>113</a>);
 </code></pre></div></section></main></body></html>

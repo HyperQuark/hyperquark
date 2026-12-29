@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["get_thread_timeout","if_else","loop","stop_all","wait"]};
+window.SIDEBAR_ITEMS = {"mod":["create_clone","get_thread_timeout","if_else","loop","stop_all","wait"]};
